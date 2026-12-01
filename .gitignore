@@ -1,0 +1,11 @@
+.alma-snapshots
+
+# build output
+/corner
+/dist/
+
+# runtime state
+/data/
+*.db
+*.db-wal
+*.db-shm
