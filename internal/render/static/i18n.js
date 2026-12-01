@@ -90,8 +90,6 @@ window.CORNER_I18N = {
     "error.title": "Something broke on my side.",
     "error.sub": "Try again in a moment. Nothing you did caused this.",
 
-    "footer.use.title": "how it works",
-    "footer.use.text": "Say one sentence. Anyone can read it and like it. Only the browser that wrote it can delete it.",
     "footer.links.title": "somewhere",
     "footer.links.history": "everything",
     "footer.links.search": "search",
@@ -197,8 +195,6 @@ window.CORNER_I18N = {
     "error.title": "我这边出了点问题。",
     "error.sub": "稍等再试一次。不是你的操作造成的。",
 
-    "footer.use.title": "怎么用",
-    "footer.use.text": "说一句话。谁都能看、都能喜欢。只有写下它的那个浏览器能把它删掉。",
     "footer.links.title": "去看看",
     "footer.links.history": "全部",
     "footer.links.search": "搜索",
