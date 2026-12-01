@@ -65,6 +65,14 @@ func run(healthcheck bool) error {
 	}
 	defer st.Close()
 
+	// The counter is a denormalisation of the like log; make sure it is true
+	// before serving a single page. Normally a no-op.
+	if fixed, err := st.ReconcileLikes(bootCtx); err != nil {
+		return err
+	} else if fixed > 0 {
+		log.Warn("reconciled like counters", "rows", fixed)
+	}
+
 	codec, err := ids.New(cfg.HashidsSalt)
 	if err != nil {
 		return err

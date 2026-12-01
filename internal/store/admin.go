@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 )
 
@@ -156,10 +157,7 @@ func (s *Store) adminUpdate(ctx context.Context, tx *sql.Tx, id int64, p AdminPa
 			args = append(args, *p.Nick)
 		}
 	}
-	if p.Likes != nil {
-		sets = append(sets, "likes = ?")
-		args = append(args, *p.Likes)
-	}
+
 	if p.Deleted != nil {
 		sets = append(sets, "deleted = ?")
 		if *p.Deleted {
@@ -168,6 +166,15 @@ func (s *Store) adminUpdate(ctx context.Context, tx *sql.Tx, id int64, p AdminPa
 			args = append(args, 0)
 		}
 	}
+	// likes is derived, never assigned: adjust the synthetic log rows so the
+	// invariant survives the next boot's reconciliation. Lowering below the
+	// number of real likes is not possible — those rows belong to devices.
+	if p.Likes != nil {
+		if err := setLikesTarget(ctx, tx, id, *p.Likes); err != nil {
+			return err
+		}
+	}
+
 	if len(sets) == 0 {
 		return nil
 	}
@@ -189,6 +196,42 @@ func (s *Store) adminUpdate(ctx context.Context, tx *sql.Tx, id int64, p AdminPa
 		} else if err != nil {
 			return fmt.Errorf("admin update lookup: %w", err)
 		}
+	}
+	return nil
+}
+
+// adminAdjPrefix marks like rows an operator asked for.
+const adminAdjPrefix = "adj:"
+
+// setLikesTarget moves the counter towards target by rewriting only the
+// synthetic rows, then re-derives the counter itself.
+func setLikesTarget(ctx context.Context, tx *sql.Tx, id int64, target int) error {
+	if target < 0 {
+		target = 0
+	}
+	if _, err := tx.ExecContext(ctx,
+		`DELETE FROM likes WHERE post_id = ? AND did LIKE '`+adminAdjPrefix+`%'`, id); err != nil {
+		return fmt.Errorf("admin likes: clear: %w", err)
+	}
+
+	var real int
+	if err := tx.QueryRowContext(ctx,
+		`SELECT COUNT(*) FROM likes WHERE post_id = ?`, id).Scan(&real); err != nil {
+		return fmt.Errorf("admin likes: count: %w", err)
+	}
+
+	for i := real; i < target; i++ {
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO likes(post_id, did, at) VALUES(?,?,unixepoch())`,
+			id, adminAdjPrefix+strconv.Itoa(i)); err != nil {
+			return fmt.Errorf("admin likes: insert: %w", err)
+		}
+	}
+
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE posts SET likes = (SELECT COUNT(*) FROM likes WHERE post_id = ?) WHERE id = ?`,
+		id, id); err != nil {
+		return fmt.Errorf("admin likes: counter: %w", err)
 	}
 	return nil
 }

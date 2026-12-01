@@ -127,7 +127,9 @@ Codes are stable ASCII. There is no public JSON read API.
 └─────────────────────────────────┘
 ```
 
-- Like count hidden when `< 3` (avoids a wall of zeros). Own like still toggles.
+- Like count always shown, including 0: a fresh sentence that stays silent when you press the heart reads as broken.
+- The heart is an inline SVG sprite (`#i-heart`): outline when idle, solid when liked. The state changes shape, not only colour, so it survives colour blindness and greyscale.
+- `posts.likes` is a denormalisation of the `likes` table and must always equal `COUNT(likes)`; it is recomputed at every boot (idempotent).
 - Delete (`×`) only rendered if the post's hashid is in `localStorage['corner.mine']`.
 - Delete button does nothing the server agrees to unless `did` matches — client-side check is a UI convenience only.
 

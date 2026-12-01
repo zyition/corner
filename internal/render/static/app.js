@@ -180,13 +180,11 @@
     $$(".card").forEach(paintCard);
   }
 
+  // The count is always rendered: a fresh post that stays at 0 while you press
+  // the heart reads as "nothing happened".
   function setCount(like, n) {
     var num = $(".n", like);
-    if (!num) return;
-    num.textContent = String(n);
-    // Below three the number is noise (SPEC §Card); the toggle still works.
-    if (n >= 3) num.classList.add("shown");
-    else num.classList.remove("shown");
+    if (num) num.textContent = String(n);
   }
 
   function toggleLike(like) {
@@ -249,6 +247,23 @@
 
   /* ------------------------------------------------------------ composer */
 
+  // Same sprite the server renders, so a JS-built card and an SSR card are
+  // visually identical (and the outline/solid switch lives in one place).
+  function heartIcon() {
+    var NS = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "heart");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("width", "13");
+    svg.setAttribute("height", "13");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    var use = document.createElementNS(NS, "use");
+    use.setAttribute("href", "#i-heart");
+    svg.appendChild(use);
+    return svg;
+  }
+
   function cardEl(data) {
     function el(tag, cls, text) {
       var n = document.createElement(tag);
@@ -269,9 +284,7 @@
     like.setAttribute("data-hashid", data.hashid);
     like.setAttribute("aria-pressed", "false");
     like.setAttribute("aria-label", t("card.like", "like"));
-    var heart = el("span", "heart", "♡");
-    heart.setAttribute("aria-hidden", "true");
-    like.appendChild(heart);
+    like.appendChild(heartIcon());
     like.appendChild(el("span", "n", "0"));
     meta.appendChild(like);
 

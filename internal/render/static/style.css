@@ -447,11 +447,25 @@ textarea:focus, input:focus {
 .card .meta button:hover { color: var(--ink); background: var(--signal-soft); }
 .card .meta button:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
 
-.like .heart { font-size: 0.8125rem; line-height: 1; transition: transform 160ms ease; }
+/* Outline → solid. The shape changes, so it reads without colour vision; the
+   colour is a bonus, not the signal. */
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.like .heart {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  transition: fill 120ms ease, transform 160ms ease;
+}
 .like[aria-pressed="true"] { color: var(--signal); background: var(--signal-soft); }
-.like[aria-pressed="true"] .heart { transform: scale(1.15); }
-.like .n { display: none; }
-.like .n.shown { display: inline; }
+.like[aria-pressed="true"] .heart {
+  fill: currentColor;
+  transform: scale(1.12);
+}
+.like .n { display: inline; font-variant-numeric: tabular-nums; }
 
 .card .id { letter-spacing: 0.06em; }
 .card .id a { text-decoration: none; color: var(--muted); }

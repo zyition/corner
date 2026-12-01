@@ -5,7 +5,7 @@
   <p class="meta">
     <button class="like" type="button" data-hashid="{{.HashID}}" aria-pressed="false"
             aria-label="like" data-i18n-aria="card.like">
-      <span class="heart" aria-hidden="true">♡</span><span class="n{{if .ShowLike}} shown{{end}}">{{.Likes}}</span>
+      <svg class="heart" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg><span class="n">{{.Likes}}</span>
     </button>
     <span class="id"><a href="/p/{{.HashID}}">{{.HashID}}</a></span>
     <span class="when" data-i18n="{{.WhenKey}}"{{if .WhenN}} data-i18n-n="{{.WhenN}}"{{end}}>{{.When}}</span>

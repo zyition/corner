@@ -58,15 +58,14 @@ func (s *Server) cards(posts []store.Post, now int64) []CardView {
 func (s *Server) card(p store.Post, now int64) CardView {
 	label := text.Humanize(p.CreatedAt, now, s.cfg.DisplayTZ)
 	return CardView{
-		HashID:   s.ids.Encode(p.ID),
-		Body:     p.Body,
-		Nick:     p.Nick,
-		Likes:    p.Likes,
-		ShowLike: p.Likes >= 3,
-		When:     label.Text,
-		WhenKey:  label.Key,
-		WhenN:    label.N,
-		Pad:      feed.PadClass(p.ID),
-		Gap:      feed.GapClass(p.ID),
+		HashID:  s.ids.Encode(p.ID),
+		Body:    p.Body,
+		Nick:    p.Nick,
+		Likes:   p.Likes,
+		When:    label.Text,
+		WhenKey: label.Key,
+		WhenN:   label.N,
+		Pad:     feed.PadClass(p.ID),
+		Gap:     feed.GapClass(p.ID),
 	}
 }

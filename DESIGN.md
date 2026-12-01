@@ -691,8 +691,13 @@ INSERT INTO likes(post_id,did,at) VALUES(?,?,?) ON CONFLICT DO NOTHING;
 DELETE FROM likes WHERE post_id = ? AND did = ?;
 -- then, only if RowsAffected()==1:  UPDATE posts SET likes = MAX(likes-1, 0) WHERE id = ?
 ```
-`likes` on `posts` is the authoritative counter (display + ranking);
-`likes` rows are the idempotency/ownership log. SPEC's admin `PATCH` may set
+`likes` on `posts` is a **denormalisation** of the `likes` rows: it exists for
+display and for `ORDER BY`, and it must always equal `COUNT(likes)`. Every write
+keeps them in step inside one transaction, `0003_seed_like_rows.sql` backfills
+the seeded decorative counts so they stop being an exception, and
+`Store.ReconcileLikes` re-derives the column at every boot (idempotent, normally
+a no-op). The admin `PATCH {likes}` moves the counter by rewriting only `adj:`
+rows, so a restart can never revert an operator's edit. SPEC's admin `PATCH` may set
 `likes` directly, which is exactly the one legal way to drift — accepted,
 because it is admin-only and stats read `posts.likes`.
 

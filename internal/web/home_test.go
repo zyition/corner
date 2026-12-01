@@ -305,12 +305,18 @@ func TestSecurityHeaders(t *testing.T) {
 	}
 }
 
-func TestLikeCountHiddenBelowThree(t *testing.T) {
+func TestLikeCountAlwaysRendered(t *testing.T) {
 	w := get(t, newTestServer(t, seededStore(4)), "/", nil)
 	body := w.Body.String()
-	// seededStore gives likes 0,1,2,3 — exactly one shown.
-	if got := strings.Count(body, `<span class="n shown">`); got != 1 {
-		t.Fatalf("shown like counts = %d, want 1", got)
+	// seededStore gives likes 0,1,2,3: all four counters render, zeros included.
+	if got := strings.Count(body, `<span class="n">`); got != 4 {
+		t.Fatalf("count spans = %d, want 4 (one per card, including zeros)", got)
+	}
+	if strings.Contains(body, "shown") {
+		t.Error("leftover threshold class in markup")
+	}
+	if !strings.Contains(body, `<span class="n">0</span>`) {
+		t.Error("a zero count is not rendered")
 	}
 }
 
