@@ -21,6 +21,11 @@ type PageData struct {
 	BaseURL     string
 	NoIndex     bool // search results and forms: do not index
 
+	// Inline scripts, emitted verbatim (template.JS) so their CSP hashes match
+	// the bytes in render/scripts/*.
+	ThemeScript template.JS
+	I18nScript  template.JS
+
 	Home  bool
 	Count int    // live sentences, for the hero tally
 	Query string // search term
@@ -152,6 +157,8 @@ func (s *Server) page(r *http.Request, name string) PageData {
 		Title:       "corner",
 		Description: "Say one small thing. A small anonymous place to leave one sentence.",
 		Canonical:   s.cfg.BaseURL + r.URL.Path,
+		ThemeScript: render.Script("theme.js"),
+		I18nScript:  render.Script("i18n-pass.js"),
 	}
 	switch name {
 	case "home":

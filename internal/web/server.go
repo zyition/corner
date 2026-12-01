@@ -12,6 +12,7 @@ import (
 	"github.com/zyition/corner/internal/abuse"
 	"github.com/zyition/corner/internal/config"
 	"github.com/zyition/corner/internal/ids"
+	"github.com/zyition/corner/internal/render"
 	"github.com/zyition/corner/internal/store"
 	"github.com/zyition/corner/internal/text"
 )
@@ -74,7 +75,11 @@ func New(cfg config.Config, d Deps) *Server {
 		now:    d.Now,
 		mux:    http.NewServeMux(),
 	}
-	s.csp = buildCSP(nil)
+	render.MustScripts("theme.js", "i18n-pass.js")
+	s.csp = buildCSP([]string{
+		render.ScriptHash("theme.js"),
+		render.ScriptHash("i18n-pass.js"),
+	})
 	s.routes()
 	return s
 }

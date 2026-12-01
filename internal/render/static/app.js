@@ -289,6 +289,49 @@
     });
   }
 
+  /* --------------------------------------------------------------- theme */
+
+  var THEMES = ["auto", "light", "dark"];
+
+  // The <html data-theme> attribute is the truth: the boot script in <head>
+  // already set it from localStorage before the first paint (DESIGN §10.2).
+  function currentTheme() {
+    var attr = document.documentElement.getAttribute("data-theme");
+    return (attr === "light" || attr === "dark") ? attr : "auto";
+  }
+
+  function paintThemeButton(state) {
+    var label = document.getElementById("theme-label");
+    var btn = document.getElementById("theme-toggle");
+    if (label) {
+      label.setAttribute("data-i18n", "theme." + state);
+      label.textContent = t("theme." + state, state);
+    }
+    if (btn) btn.setAttribute("aria-pressed", state === "auto" ? "false" : "true");
+  }
+
+  function applyTheme(state) {
+    if (state === "auto") {
+      document.documentElement.removeAttribute("data-theme");
+      store("corner.theme", null);
+    } else {
+      document.documentElement.setAttribute("data-theme", state);
+      store("corner.theme", state);
+    }
+    window.CORNER_THEME = state;
+    paintThemeButton(state);
+  }
+
+  function initTheme() {
+    paintThemeButton(currentTheme());
+    var btn = document.getElementById("theme-toggle");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var next = THEMES[(THEMES.indexOf(currentTheme()) + 1) % THEMES.length];
+      applyTheme(next);
+    });
+  }
+
   /* ------------------------------------------------------------ feedback */
 
   function initFeedback() {
@@ -339,6 +382,7 @@
       });
     });
 
+    initTheme();
     initComposer();
     initFeedback();
   }
@@ -352,5 +396,6 @@
   /* The i18n pass re-runs on language change; repaint dynamic labels. */
   document.addEventListener("corner:lang", function () {
     $$(".card").forEach(paintCard);
+    paintThemeButton(currentTheme());
   });
 })();
