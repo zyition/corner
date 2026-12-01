@@ -86,6 +86,48 @@
     else { el.removeAttribute("aria-busy"); el.disabled = false; }
   }
 
+  /* ------------------------------------------------------ toast + confirm */
+
+  var toastTimer;
+
+  // One visible place for "that did not work", with the reason the user can act
+  // on. Silent failures were the bug: .catch() used to only un-busy the button.
+  function toast(message) {
+    var el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = message;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.hidden = true; }, 4200);
+  }
+
+  function errorText(code) {
+    if (code === "not_owner") return t("error.not_yours", "That one belongs to another browser.");
+    if (code === "not_found") return t("error.gone", "That sentence is already gone.");
+    if (code === "http_500" || code === "internal") return t("error.server", "Something broke on my side. Try again?");
+    if (code === "banned_text") return t("compose.rejected", "That word is not welcome here.");
+    return t("error.network", "No connection. Nothing was lost.");
+  }
+
+  // A native <dialog> gives us the focus trap, Esc-to-cancel and the backdrop
+  // for free. Browsers without it fall back to the platform confirm, which is
+  // ugly but never lies.
+  function ask() {
+    var dlg = document.getElementById("confirm");
+    if (!dlg || typeof dlg.showModal !== "function") {
+      return Promise.resolve(window.confirm(t("card.confirm_title", "Delete this sentence?")));
+    }
+    return new Promise(function (resolve) {
+      function done() {
+        dlg.removeEventListener("close", done);
+        resolve(dlg.returnValue === "ok");
+      }
+      dlg.returnValue = "";
+      dlg.addEventListener("close", done);
+      dlg.showModal();
+    });
+  }
+
   /* -------------------------------------------------------- like / delete */
 
   var liked = list("corner.liked");
@@ -98,6 +140,22 @@
     saveList("corner.liked", liked);
   }
 
+  // The markup ships no delete control at all: it cannot be shown by accident,
+  // whichever way the CSS cascade resolves (the old bug).
+  function deleteButton(hashid) {
+    var tpl = document.getElementById("tpl-del");
+    if (!tpl) return null;
+    var node = tpl.content.firstElementChild.cloneNode(true);
+    node.setAttribute("data-hashid", hashid);
+    node.setAttribute("aria-label", t("card.delete_aria", "delete"));
+    var label = node.querySelector("span");
+    if (label) {
+      label.setAttribute("data-i18n", "card.delete");
+      label.textContent = t("card.delete", "delete");
+    }
+    return node;
+  }
+
   function paintCard(card) {
     var hashid = card.getAttribute("data-hashid");
 
@@ -105,7 +163,17 @@
     if (like) like.setAttribute("aria-pressed", liked.indexOf(hashid) >= 0 ? "true" : "false");
 
     var del = $(".del", card);
-    if (del) del.hidden = mine.indexOf(hashid) < 0;
+    if (mine.indexOf(hashid) >= 0) {
+      if (!del) {
+        var meta = $(".meta", card);
+        if (meta) {
+          var fresh = deleteButton(hashid);
+          if (fresh) meta.appendChild(fresh);
+        }
+      }
+    } else if (del) {
+      del.remove();
+    }
   }
 
   function paintAll() {
@@ -137,28 +205,46 @@
       .then(function (body) {
         if (typeof body.likes === "number") setCount(like, body.likes);
       })
-      .catch(function () {
+      .catch(function (e) {
         // Revert: the server is the truth.
         like.setAttribute("aria-pressed", on ? "false" : "true");
         setCount(like, before);
         markLiked(hashid, !on);
+        toast(errorText(e.code));
       })
       .then(function () { busy(like, false); });
   }
 
   function removeCard(btn) {
     var hashid = btn.getAttribute("data-hashid");
-    if (!window.confirm(t("card.confirm", "Delete this sentence?"))) return;
-    busy(btn, true);
-    api("/api/delete", { hashid: hashid, did: did() })
-      .then(function () {
-        var card = btn.closest(".card");
-        if (card) card.parentNode.removeChild(card);
-        var i = mine.indexOf(hashid);
-        if (i >= 0) { mine.splice(i, 1); saveList("corner.mine", mine); }
-        if (!$$(".card").length) window.location.reload();
-      })
-      .catch(function () { busy(btn, false); });
+
+    ask().then(function (ok) {
+      if (!ok) return;
+
+      busy(btn, true);
+      api("/api/delete", { hashid: hashid, did: did() })
+        .then(function () {
+          var card = btn.closest(".card");
+          if (card) card.parentNode.removeChild(card);
+
+          var i = mine.indexOf(hashid);
+          if (i >= 0) { mine.splice(i, 1); saveList("corner.mine", mine); }
+
+          // The wall is empty now, but the empty state is server-rendered.
+          if (!$$(".card").length) window.location.reload();
+        })
+        .catch(function (e) {
+          busy(btn, false);
+          toast(errorText(e.code));
+          // A 403 means our own bookkeeping is wrong, not the user's click:
+          // drop the stale hashid so the button disappears.
+          if (e.code === "not_owner" || e.code === "not_found") {
+            var j = mine.indexOf(hashid);
+            if (j >= 0) { mine.splice(j, 1); saveList("corner.mine", mine); }
+            paintCard(btn.closest(".card"));
+          }
+        });
+    });
   }
 
   /* ------------------------------------------------------------ composer */
@@ -468,7 +554,14 @@
   });
 
   document.addEventListener("corner:lang", function () {
-    $$(".card").forEach(paintCard);
+    $$(".card").forEach(function (card) {
+      paintCard(card);
+      var del = $(".del", card);
+      if (!del) return;
+      del.setAttribute("aria-label", t("card.delete_aria", "delete"));
+      var label = $("span", del);
+      if (label) label.textContent = t("card.delete", "delete");
+    });
     paintThemeButton(currentTheme());
     paintLangButton(window.CORNER_LANG || "en");
   });

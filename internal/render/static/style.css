@@ -113,7 +113,10 @@ h1, h2, h3 { font-weight: 400; }
 
 ::selection { background: var(--signal-soft); color: var(--ink); }
 
+/* Belt and braces: several of our own rules set `display` on buttons, and a
+   `<button hidden>` must never win that fight. */
 [hidden] { display: none !important; }
+.del[hidden] { display: none !important; }
 
 .sr-only {
   position: absolute;
@@ -466,6 +469,71 @@ textarea:focus, input:focus {
 .card.is-new { animation: card-in 220ms ease-out; }
 @keyframes card-in {
   from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ------------------------------------------------------- confirm + toast */
+
+.confirm {
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 1.35rem 1.4rem 1.1rem;
+  max-width: min(26rem, calc(100vw - 2.5rem));
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 0 var(--line);
+}
+.confirm::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+.confirm form { margin: 0; }
+.confirm-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+.confirm-text {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.35rem;
+}
+
+.btn-danger {
+  border-color: #B23A2E;
+  color: #B23A2E;
+}
+.btn-danger:hover, .btn-danger:focus-visible {
+  background: #B23A2E;
+  border-color: #B23A2E;
+  color: var(--paper);
+}
+:root[data-theme="dark"] .btn-danger { border-color: #E8776A; color: #E8776A; }
+:root[data-theme="dark"] .btn-danger:hover,
+:root[data-theme="dark"] .btn-danger:focus-visible { background: #E8776A; color: #1B1B15; }
+
+.toast {
+  position: fixed;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 10;
+  max-width: min(24rem, calc(100vw - 2.5rem));
+  padding: 0.65rem 0.9rem;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  animation: toast-in 160ms ease-out;
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: none; }
 }
 

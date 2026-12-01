@@ -27,7 +27,15 @@ window.CORNER_I18N = {
     "card.like": "like",
     "card.delete": "delete",
     "card.delete_aria": "delete this sentence",
-    "card.confirm": "Delete this sentence?",
+    "card.confirm_title": "Delete this sentence?",
+    "card.confirm_text": "It will not come back.",
+    "card.confirm_delete": "delete",
+    "card.confirm_cancel": "keep it",
+
+    "error.not_yours": "That one belongs to another browser.",
+    "error.gone": "That sentence is already gone.",
+    "error.server": "Something broke on my side. Try again?",
+    "error.network": "No connection. Nothing was lost.",
 
     "time.today": "today",
     "time.yesterday": "yesterday",
@@ -126,7 +134,15 @@ window.CORNER_I18N = {
     "card.like": "喜欢",
     "card.delete": "删除",
     "card.delete_aria": "删除这句话",
-    "card.confirm": "删掉这句话？",
+    "card.confirm_title": "删掉这一句？",
+    "card.confirm_text": "删了就找不回来了。",
+    "card.confirm_delete": "删掉",
+    "card.confirm_cancel": "算了",
+
+    "error.not_yours": "这句话不是这个浏览器写的。",
+    "error.gone": "这句话已经没了。",
+    "error.server": "我这边出了点问题，再试一次？",
+    "error.network": "网络断了，什么都没丢。",
 
     "time.today": "今天",
     "time.yesterday": "昨天",

@@ -46,8 +46,10 @@ func TestI18nKeyParity(t *testing.T) {
 
 	// Keys the client uses from app.js: not visible in templates, but just as
 	// load-bearing.
-	for _, k := range []string{"compose.rejected", "compose.too_long", "compose.error", "feedback.error", "card.confirm", "compose.sending",
-		"time.today", "time.yesterday", "time.days_ago"} {
+	for _, k := range []string{"compose.rejected", "compose.too_long", "compose.error", "feedback.error", "compose.sending",
+		"time.today", "time.yesterday", "time.days_ago",
+		"error.not_yours", "error.gone", "error.server", "error.network",
+		"card.delete", "card.delete_aria"} {
 		if !en[k] || !zh[k] {
 			t.Errorf("JS key %q missing from a dictionary", k)
 		}

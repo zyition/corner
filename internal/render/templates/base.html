@@ -9,6 +9,27 @@
 </main>
 {{template "footer" .}}
 </div>
+{{/* Controls that only exist once the client knows it owns something. Kept as
+     a <template> so no markup can ever show up before JS has decided. */}}
+<template id="tpl-del">
+  <button class="del" type="button" aria-label="delete" data-i18n-aria="card.delete_aria">
+    <span data-i18n="card.delete">delete</span>
+  </button>
+</template>
+
+<dialog id="confirm" class="confirm">
+  <form method="dialog">
+    <h2 class="confirm-title" data-i18n="card.confirm_title">Delete this sentence?</h2>
+    <p class="confirm-text" data-i18n="card.confirm_text">It will not come back.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-quiet" value="cancel" data-i18n="card.confirm_cancel">keep it</button>
+      <button class="btn btn-danger" value="ok" autofocus data-i18n="card.confirm_delete">delete</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
 <script src="{{.Asset "app.js"}}" defer></script>
 <script src="{{.Asset "i18n.js"}}"></script>
 {{/* Last thing in the document on purpose: the pass has to see every
