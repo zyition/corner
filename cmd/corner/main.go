@@ -5,6 +5,8 @@ package main
 import (
 	"context"
 	"errors"
+	"flag"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -17,26 +19,51 @@ import (
 	_ "time/tzdata"
 
 	"github.com/zyition/corner/internal/config"
+	"github.com/zyition/corner/internal/store"
 	"github.com/zyition/corner/internal/web"
 )
 
 func main() {
-	if err := run(); err != nil {
+	healthcheck := flag.Bool("healthcheck", false, "check the database and exit (for compose)")
+	flag.Parse()
+
+	if err := run(*healthcheck); err != nil {
 		slog.New(slog.NewJSONHandler(os.Stderr, nil)).Error("fatal", "err", err.Error())
 		os.Exit(1)
 	}
 }
 
-func run() error {
+func run(healthcheck bool) error {
 	cfg, err := config.Load()
 	if err != nil {
 		return err
 	}
 
+	// The health probe answers a question about the file, not about the site:
+	// no listener, no schema migration, no state change.
+	if healthcheck {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if err := store.Probe(ctx, cfg.DBPath); err != nil {
+			return fmt.Errorf("healthcheck: %w", err)
+		}
+		fmt.Println("ok")
+		return nil
+	}
+
 	log := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: cfg.LogLevel}))
 	slog.SetDefault(log)
 
-	srv := web.New(cfg, log, nil /* store wired in the next milestone */)
+	bootCtx, bootCancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer bootCancel()
+
+	st, err := store.Open(bootCtx, cfg.DBPath)
+	if err != nil {
+		return err
+	}
+	defer st.Close()
+
+	srv := web.New(cfg, log, st)
 
 	httpSrv := &http.Server{
 		Addr:              cfg.Addr,
