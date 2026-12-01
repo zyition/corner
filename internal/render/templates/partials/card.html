@@ -1,0 +1,13 @@
+{{define "card"}}
+<article class="card {{.Pad}} {{.Gap}}" data-hashid="{{.HashID}}">
+  <p class="body">{{.Body}}</p>
+  {{if .Nick}}<p class="nick">— {{.Nick}}</p>{{end}}
+  <p class="meta">
+    <span class="like" data-hashid="{{.HashID}}">
+      <span class="heart" aria-hidden="true">♡</span><span class="n{{if .ShowLike}} shown{{end}}">{{.Likes}}</span>
+    </span>
+    <span class="id">{{.HashID}}</span>
+    <span class="when" data-i18n="{{.WhenKey}}"{{if .WhenN}} data-i18n-n="{{.WhenN}}"{{end}}>{{.When}}</span>
+  </p>
+</article>
+{{end}}

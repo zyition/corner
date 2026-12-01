@@ -1,0 +1,178 @@
+/* corner — one stylesheet, no build step, no framework.
+   Tokens and rules follow SPEC §Theme and DESIGN §10/§11. */
+
+/* ---------------------------------------------------------------- tokens */
+
+:root {
+  color-scheme: light;
+  --paper: #FAFAF7;
+  --ink: #16161A;
+  --muted: #7A7871;
+  --line: #E4E1D8;
+  --signal: #0B7A4B;
+
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Songti SC", "Noto Serif SC", serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Noto Sans Mono", monospace;
+
+  --radius: 6px;
+  --measure: 40rem;
+}
+
+/* Manual override wins over the media query. `auto` = no attribute at all, so
+   the block below is the only thing standing when the user has not chosen. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #14140F;
+  --ink: #EDEAE2;
+  --muted: #8A867C;
+  --line: #2A2A24;
+  --signal: #3FAE7B; /* lightened: #0B7A4B fails contrast on #14140F */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --paper: #14140F;
+    --ink: #EDEAE2;
+    --muted: #8A867C;
+    --line: #2A2A24;
+    --signal: #3FAE7B;
+  }
+}
+
+/* ---------------------------------------------------------------- base */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-size: 16px;          /* body 16px; everything else in rem, never larger */
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 6rem;
+  max-width: var(--measure);
+  font-family: var(--serif);
+  line-height: 1.6;
+}
+
+a { color: inherit; text-underline-offset: 0.2em; }
+a:hover { color: var(--signal); }
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ---------------------------------------------------------------- chrome */
+
+header.site {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 3.5rem;
+}
+
+.wordmark {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.hero { margin: 0 0 3rem; }
+
+.hero h1 {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+.muted { color: var(--muted); }
+
+.empty {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  padding: 2rem 0;
+}
+
+/* ---------------------------------------------------------------- cards */
+
+.cards { display: block; }
+
+.card {
+  padding: calc(18px + var(--py, 0px)) calc(20px + var(--px, 0px));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+}
+
+/* Hash-derived irregularity (DESIGN §11). Nine padding classes, three gaps:
+   small enough to read as hand-set, not as a broken grid. */
+.p-0-0 { --py: 0px; --px: 0px; }
+.p-0-1 { --py: 0px; --px: 2px; }
+.p-0-2 { --py: 0px; --px: 4px; }
+.p-1-0 { --py: 2px; --px: 0px; }
+.p-1-1 { --py: 2px; --px: 2px; }
+.p-1-2 { --py: 2px; --px: 4px; }
+.p-2-0 { --py: 4px; --px: 0px; }
+.p-2-1 { --py: 4px; --px: 2px; }
+.p-2-2 { --py: 4px; --px: 4px; }
+
+.g-0 { margin-bottom: 10px; }
+.g-1 { margin-bottom: 12px; }
+.g-2 { margin-bottom: 14px; }
+
+.card .body {
+  margin: 0;
+  font-size: 1.0625rem;      /* 17px: the one place above body size */
+  line-height: 1.6;
+  white-space: pre-wrap;     /* newlines survive without <br> */
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.card .nick {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.card .meta {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin: 0.875rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.75rem;        /* 12px: meta only, never larger */
+  color: var(--muted);
+}
+
+.card .like { display: inline-flex; gap: 0.25rem; align-items: baseline; }
+.card .heart { font-size: 0.8125rem; line-height: 1; }
+.card .n { display: none; }
+.card .n.shown { display: inline; }
+
+.card .id { letter-spacing: 0.04em; }
+.card .when { margin-left: auto; }
+
+/* ---------------------------------------------------------------- motion */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

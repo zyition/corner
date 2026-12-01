@@ -10,31 +10,56 @@ import (
 	"time"
 
 	"github.com/zyition/corner/internal/config"
+	"github.com/zyition/corner/internal/ids"
+	"github.com/zyition/corner/internal/store"
 )
 
-// HealthChecker is the only thing this layer needs from the database.
-type HealthChecker interface {
+// Store is the slice of the database this layer is allowed to see. Narrow on
+// purpose: adding a query means changing this interface, which is a review.
+type Store interface {
 	Ping(ctx context.Context) error
+	CountLive(ctx context.Context) (int, error)
+	HomePage(ctx context.Context, cut24h, cut7d int64, limit, offset int) ([]store.Post, error)
+	GetLive(ctx context.Context, id int64) (store.Post, error)
+}
+
+// Deps is the constructor argument bundle.
+type Deps struct {
+	Log   *slog.Logger
+	Store Store
+	IDs   *ids.Codec
+	// Now is the clock, injectable so tests can sit inside one six-hour bucket.
+	// Nil means time.Now.
+	Now func() time.Time
 }
 
 // Server holds the dependencies of every handler. There is no global state.
 type Server struct {
-	cfg    config.Config
-	log    *slog.Logger
-	health HealthChecker
+	cfg   config.Config
+	log   *slog.Logger
+	store Store
+	ids   *ids.Codec
+	views *views
+	now   func() time.Time
 
 	mux *http.ServeMux
 	csp string
 }
 
-// New wires the routes. The returned Server is safe for concurrent use once
-// Handler has been called.
-func New(cfg config.Config, log *slog.Logger, health HealthChecker) *Server {
+// New wires the routes and parses the templates. It panics on a broken
+// template: that is a build error, not a runtime condition.
+func New(cfg config.Config, d Deps) *Server {
+	if d.Now == nil {
+		d.Now = time.Now
+	}
 	s := &Server{
-		cfg:    cfg,
-		log:    log,
-		health: health,
-		mux:    http.NewServeMux(),
+		cfg:   cfg,
+		log:   d.Log,
+		store: d.Store,
+		ids:   d.IDs,
+		views: newViews(),
+		now:   d.Now,
+		mux:   http.NewServeMux(),
 	}
 	s.csp = buildCSP(nil)
 	s.routes()
@@ -51,6 +76,9 @@ func (s *Server) Handler() http.Handler {
 }
 
 func (s *Server) routes() {
+	// Pages.
+	s.handle("GET /", cacheHTML30, http.HandlerFunc(s.home))
+
 	// Meta / machine endpoints.
 	s.handle("GET /healthz", cacheNoStore, http.HandlerFunc(s.healthz))
 	s.handle("GET /robots.txt", cacheDay, http.HandlerFunc(s.robots))
@@ -68,14 +96,12 @@ func (s *Server) handle(pattern string, p cachePolicy, h http.Handler) {
 }
 
 func (s *Server) healthz(w http.ResponseWriter, r *http.Request) {
-	if s.health != nil {
-		ctx, cancel := context.WithTimeout(r.Context(), 300*time.Millisecond)
-		defer cancel()
-		if err := s.health.Ping(ctx); err != nil {
-			s.log.Warn("healthz: db unreachable", "err", err)
-			plainText(w, http.StatusServiceUnavailable, "db\n")
-			return
-		}
+	ctx, cancel := context.WithTimeout(r.Context(), 300*time.Millisecond)
+	defer cancel()
+	if err := s.store.Ping(ctx); err != nil {
+		s.log.Warn("healthz: db unreachable", "err", err)
+		plainText(w, http.StatusServiceUnavailable, "db\n")
+		return
 	}
 	plainText(w, http.StatusOK, "ok\n")
 }

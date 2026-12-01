@@ -19,6 +19,7 @@ import (
 	_ "time/tzdata"
 
 	"github.com/zyition/corner/internal/config"
+	"github.com/zyition/corner/internal/ids"
 	"github.com/zyition/corner/internal/store"
 	"github.com/zyition/corner/internal/web"
 )
@@ -63,7 +64,12 @@ func run(healthcheck bool) error {
 	}
 	defer st.Close()
 
-	srv := web.New(cfg, log, st)
+	codec, err := ids.New(cfg.HashidsSalt)
+	if err != nil {
+		return err
+	}
+
+	srv := web.New(cfg, web.Deps{Log: log, Store: st, IDs: codec})
 
 	httpSrv := &http.Server{
 		Addr:              cfg.Addr,

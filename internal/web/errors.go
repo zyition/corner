@@ -36,6 +36,10 @@ func plainText(w http.ResponseWriter, status int, body string) {
 	io.WriteString(w, body) //nolint:errcheck // nothing to do if the client left
 }
 
+// notFound always reports no-store. The route it fell through may have set a
+// cacheable policy (GET / matches every path), and a 404 must never be cached
+// under a URL that might become real later.
 func (s *Server) notFound(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", string(cacheNoStore))
 	plainText(w, http.StatusNotFound, "404 not found\n")
 }

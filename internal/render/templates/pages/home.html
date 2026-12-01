@@ -1,0 +1,13 @@
+{{define "main"}}
+<section class="hero">
+  <h1 data-i18n="home.slogan">Say one small thing.</h1>
+</section>
+
+{{if .Cards}}
+<div class="cards">
+  {{range .Cards}}{{template "card" .}}{{end}}
+</div>
+{{else}}
+<p class="empty" data-i18n="home.empty">Nobody has said anything yet.</p>
+{{end}}
+{{end}}
