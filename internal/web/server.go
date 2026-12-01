@@ -76,6 +76,16 @@ func New(cfg config.Config, d Deps) *Server {
 		mux:    http.NewServeMux(),
 	}
 	render.MustScripts("theme.js", "i18n-pass.js")
+	if s.cfg.AdminToken != "" {
+		admin, ok := d.Store.(AdminStore)
+		if !ok {
+			// A store that cannot serve admin routes is a wiring bug, not a
+			// runtime condition: fail at boot.
+			panic("web: ADMIN_TOKEN is set but the store does not implement AdminStore")
+		}
+		s.adminRoutes(admin)
+	}
+
 	s.csp = buildCSP([]string{
 		render.ScriptHash("theme.js"),
 		render.ScriptHash("i18n-pass.js"),
