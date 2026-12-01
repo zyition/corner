@@ -1,19 +1,29 @@
 {{define "composer"}}
-<form class="composer" id="composer" hidden novalidate>
-  <label class="field">
-    <span class="field-label" data-i18n="compose.body.label">one sentence</span>
-    <textarea name="body" id="compose-body" rows="3" maxlength="200" required
-              placeholder="One sentence, then stop." data-i18n-ph="compose.placeholder"></textarea>
-  </label>
-  <label class="field">
-    <span class="field-label" data-i18n="compose.nick.label">a name, if you want one</span>
-    <input type="text" name="nick" maxlength="24" autocomplete="off" placeholder="—">
-  </label>
-  <div class="composer-foot">
-    <span class="counter" id="compose-counter" aria-live="polite">0 / 200</span>
+{{/* The write button IS a blank note: clicking it grows the same piece of paper
+     into the composer (DESIGN-UI-V2 §7, §13). */}}
+<form class="composer" id="composer" novalidate data-open="false">
+  <button class="composer-open" type="button" id="compose-open"
+          aria-expanded="false" aria-controls="composer-fields">
+    <span class="plus" aria-hidden="true">＋</span>
+    <span data-i18n="compose.open">Write one</span>
+  </button>
+
+  <div class="composer-fields" id="composer-fields" hidden>
+    <label class="field">
+      <span class="sr-only" data-i18n="compose.body.label">one sentence</span>
+      <textarea name="body" id="compose-body" rows="3" maxlength="200" required
+                placeholder="One sentence, then stop." data-i18n-ph="compose.placeholder"></textarea>
+    </label>
+    <div class="composer-bar">
+      <input type="text" name="nick" id="compose-nick" maxlength="24"
+             autocomplete="off" placeholder="—"
+             data-i18n-ph="compose.nick.label" data-i18n-aria="compose.nick.label"
+             aria-label="a name, if you want one">
+      <span class="counter" id="compose-counter" aria-live="polite">0 / 200</span>
+      <button class="btn-quiet" type="button" id="compose-cancel" data-i18n="compose.cancel">cancel</button>
+      <button class="btn-primary" type="submit" id="compose-submit" data-i18n="compose.submit">post</button>
+    </div>
     <p class="form-error" id="compose-error" role="status" aria-live="polite"></p>
-    <button class="btn btn-quiet" type="button" id="compose-cancel" data-i18n="compose.cancel">cancel</button>
-    <button class="btn btn-primary" type="submit" id="compose-submit" data-i18n="compose.submit">post</button>
   </div>
 </form>
 {{end}}

@@ -3,18 +3,15 @@
   <p class="eyebrow" data-i18n="hero.eyebrow">an anonymous wall</p>
   <h1 class="slogan" data-i18n="home.slogan">Say one small thing.</h1>
   <p class="lede" data-i18n="home.lede">One sentence. No account, no name, nothing kept about you.</p>
-  <div class="hero-actions">
-    <button class="btn btn-primary" type="button" id="compose-open" aria-expanded="false"
-            aria-controls="composer" data-i18n="compose.open" disabled aria-disabled="true">Write one</button>
+  <div class="hero-foot">
+    {{template "composer" .}}
     {{if .Count}}<span class="tally" data-i18n="home.count" data-i18n-n="{{.Count}}">{{.Count}} sentences on the wall</span>{{end}}
   </div>
 </section>
 
-{{template "composer" .}}
-
 {{if .Cards}}
-<div class="cards">
-  {{range .Cards}}{{template "card" .}}{{end}}
+<div class="wall">
+  {{range .Cards}}{{template "note" .}}{{end}}
 </div>
 {{else}}
 <div class="empty">

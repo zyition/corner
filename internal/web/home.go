@@ -44,28 +44,32 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 	s.renderHTML(w, r, "home", data, http.StatusOK, etag)
 }
 
-// cards decorates rows for the template: public id, hash-derived spacing,
+// cards decorates rows for the template: public id, presentation classes,
 // coarse label. Everything the template needs is decided here.
 func (s *Server) cards(posts []store.Post, now int64) []CardView {
 	out := make([]CardView, 0, len(posts))
-	for _, p := range posts {
-		out = append(out, s.card(p, now))
+	for i, p := range posts {
+		out = append(out, s.cardAt(p, now, i))
 	}
 	return out
 }
 
-// card is the single-row version, used by the permalink page.
-func (s *Server) card(p store.Post, now int64) CardView {
+// cardAt renders one note. idx is the render position: the tilt sign alternates
+// by index and the entrance delay is index-based, so callers must pass the real
+// position in the list.
+func (s *Server) cardAt(p store.Post, now int64, idx int) CardView {
 	label := text.Humanize(p.CreatedAt, now, s.cfg.DisplayTZ)
 	return CardView{
 		HashID:  s.ids.Encode(p.ID),
+		Class:   feed.ClassFor(p.ID, idx),
 		Body:    p.Body,
 		Nick:    p.Nick,
 		Likes:   p.Likes,
 		When:    label.Text,
 		WhenKey: label.Key,
 		WhenN:   label.N,
-		Pad:     feed.PadClass(p.ID),
-		Gap:     feed.GapClass(p.ID),
 	}
 }
+
+// card is the single-note version (permalink, idx 0).
+func (s *Server) card(p store.Post, now int64) CardView { return s.cardAt(p, now, 0) }

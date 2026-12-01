@@ -1,7 +1,7 @@
 {{define "main"}}
 {{with .Post}}
-<div class="permalink">
-  {{template "card" .}}
+<div class="single">
+  {{template "note" .}}
 </div>
 {{end}}
 <a class="backlink" href="/" data-i18n="permalink.back">← back to the wall</a>

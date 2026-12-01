@@ -171,14 +171,14 @@ func TestHomeRendersTwelveCards(t *testing.T) {
 	}
 
 	body := w.Body.String()
-	if got := strings.Count(body, `<article class="card`); got != 12 {
-		t.Fatalf("cards = %d, want 12", got)
+	if got := strings.Count(body, `<article class="note`); got != 12 {
+		t.Fatalf("notes = %d, want 12", got)
 	}
 	if !strings.Contains(body, `class="home"`) {
 		t.Error("body is missing the home class")
 	}
-	if !strings.Contains(body, `<span class="id">`) {
-		t.Error("cards are missing the public id")
+	if !strings.Contains(body, `class="note-id"`) {
+		t.Error("notes are missing the public id line")
 	}
 	// The hashid must be the public id, never the integer.
 	if strings.Contains(body, `data-hashid="1"`) {
@@ -310,7 +310,7 @@ func TestLikeCountAlwaysRendered(t *testing.T) {
 	body := w.Body.String()
 	// seededStore gives likes 0,1,2,3: all four counters render, zeros included.
 	if got := strings.Count(body, `<span class="n">`); got != 4 {
-		t.Fatalf("count spans = %d, want 4 (one per card, including zeros)", got)
+		t.Fatalf("count spans = %d, want 4 (one per note, including zeros)", got)
 	}
 	if strings.Contains(body, "shown") {
 		t.Error("leftover threshold class in markup")

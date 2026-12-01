@@ -13,8 +13,8 @@
 {{if .Query}}
   {{if .Cards}}
   <p class="tally" data-i18n="search.found" data-i18n-n="{{len .Cards}}">{{len .Cards}} matches</p>
-  <div class="cards">
-    {{range .Cards}}{{template "card" .}}{{end}}
+  <div class="wall">
+    {{range .Cards}}{{template "note" .}}{{end}}
   </div>
   {{else}}
   <div class="empty">

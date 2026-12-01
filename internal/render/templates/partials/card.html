@@ -1,13 +1,13 @@
-{{define "card"}}
-<article class="card {{.Pad}} {{.Gap}}" data-hashid="{{.HashID}}">
-  <p class="body">{{.Body}}</p>
-  {{if .Nick}}<p class="nick">— {{.Nick}}</p>{{end}}
-  <p class="meta">
+{{define "note"}}
+<article class="note {{.Class}}" data-hashid="{{.HashID}}">
+  <p class="note-id"><a href="/p/{{.HashID}}">#{{.HashID}}</a></p>
+  <p class="note-body">{{.Body}}</p>
+  {{if .Nick}}<p class="note-nick">{{.Nick}}</p>{{end}}
+  <p class="note-foot">
     <button class="like" type="button" data-hashid="{{.HashID}}" aria-pressed="false"
             aria-label="like" data-i18n-aria="card.like">
-      <svg class="heart" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg><span class="n">{{.Likes}}</span>
+      <svg class="heart" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg><span class="n">{{.Likes}}</span>
     </button>
-    <span class="id"><a href="/p/{{.HashID}}">{{.HashID}}</a></span>
     <span class="when" data-i18n="{{.WhenKey}}"{{if .WhenN}} data-i18n-n="{{.WhenN}}"{{end}}>{{.When}}</span>
   </p>
 </article>

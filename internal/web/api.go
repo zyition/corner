@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/zyition/corner/internal/feed"
 	"github.com/zyition/corner/internal/store"
 	"github.com/zyition/corner/internal/text"
 )
@@ -100,6 +101,10 @@ type postReq struct {
 type postResp struct {
 	OK     bool   `json:"ok"`
 	HashID string `json:"hashid"`
+	// Class is the presentation class list for the new note. The client cannot
+	// derive it: that would mean reimplementing Mix64 and the bit layout in JS,
+	// and the two would drift. The server is the only source of note classes.
+	Class string `json:"cls"`
 }
 
 func (s *Server) apiPost(w http.ResponseWriter, r *http.Request) {
@@ -139,7 +144,11 @@ func (s *Server) apiPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	writeJSON(w, http.StatusCreated, postResp{OK: true, HashID: s.ids.Encode(id)})
+	writeJSON(w, http.StatusCreated, postResp{
+		OK:     true,
+		HashID: s.ids.Encode(id),
+		Class:  feed.ClassFor(id, 0),
+	})
 }
 
 type likeReq struct {

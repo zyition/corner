@@ -45,14 +45,13 @@ func (d PageData) Asset(name string) string { return render.Asset(name) }
 // it, every decision has been made: no logic in templates.
 type CardView struct {
 	HashID  string
+	Class   string // paper/tilt/off/lean/dly/taped, from feed.ClassFor
 	Body    string
 	Nick    string
 	Likes   int
 	When    string // English text, e.g. "3 days ago"
 	WhenKey string // data-i18n key
 	WhenN   int    // data-i18n-n
-	Pad     string // "p-1-2"
-	Gap     string // "g-1"
 }
 
 // Pager is the history footer.
