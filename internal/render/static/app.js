@@ -221,6 +221,11 @@
     var submit = $("#compose-submit");
     var cancel = $("#compose-cancel");
 
+    // Progressive enhancement: the markup ships disabled, because without JS
+    // this button would be a dead control.
+    open.disabled = false;
+    open.removeAttribute("aria-disabled");
+
     function setOpen(on) {
       form.hidden = !on;
       open.setAttribute("aria-expanded", on ? "true" : "false");
@@ -274,7 +279,8 @@
           form.reset();
           count();
           setOpen(false);
-          card.scrollIntoView({ block: "center", behavior: "smooth" });
+          var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          card.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
         })
         .catch(function (e) {
           if (e.code === "banned_text") errBox.textContent = t("compose.rejected", "That word is not welcome here.");
