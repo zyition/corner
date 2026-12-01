@@ -275,6 +275,7 @@
           });
           list.insertBefore(card, list.firstChild);
           paintCard(card);
+          staggerColumns();
 
           form.reset();
           count();
@@ -306,14 +307,21 @@
     return (attr === "light" || attr === "dark") ? attr : "auto";
   }
 
+  var THEME_GLYPH = { auto: "◐", light: "☀", dark: "☾" };
+
   function paintThemeButton(state) {
     var label = document.getElementById("theme-label");
+    var glyph = document.getElementById("theme-glyph");
     var btn = document.getElementById("theme-toggle");
     if (label) {
       label.setAttribute("data-i18n", "theme." + state);
       label.textContent = t("theme." + state, state);
     }
-    if (btn) btn.setAttribute("aria-pressed", state === "auto" ? "false" : "true");
+    if (glyph) glyph.textContent = THEME_GLYPH[state] || THEME_GLYPH.auto;
+    if (btn) {
+      btn.setAttribute("aria-pressed", state === "auto" ? "false" : "true");
+      btn.title = t("theme." + state, state);
+    }
   }
 
   function applyTheme(state) {
@@ -355,6 +363,28 @@
       var next = (window.CORNER_LANG === "zh") ? "en" : "zh";
       if (window.CORNER_SET_LANG) window.CORNER_SET_LANG(next);
       else paintLangButton(next);
+    });
+  }
+
+  /* --------------------------------------------------------- wall stagger */
+
+  // The wall is one list laid out in CSS columns, so the browser decides where
+  // the columns start. Marking the first card of columns 2 and 3 lets CSS push
+  // them down, which is the difference between "masonry" and "a grid".
+  function staggerColumns() {
+    var cards = $$(".cards .card");
+    if (!cards.length) return;
+
+    cards.forEach(function (c) { c.classList.remove("col-b", "col-c"); });
+
+    var seen = [];
+    cards.forEach(function (c) {
+      // Rounding: subpixel column offsets must not look like a new column.
+      var x = Math.round(c.getBoundingClientRect().left / 2) * 2;
+      if (seen.indexOf(x) !== -1) return;
+      seen.push(x);
+      if (seen.length === 2) c.classList.add("col-b");
+      if (seen.length === 3) c.classList.add("col-c");
     });
   }
 
@@ -410,6 +440,7 @@
 
     initTheme();
     initLang();
+    remarkColumns();
     initComposer();
     initFeedback();
   }
@@ -421,6 +452,21 @@
   }
 
   /* The i18n pass re-runs on language change; repaint dynamic labels. */
+  // The column split depends on the viewport and on final text metrics, so it is
+  // measured again after load and on resize (debounced), not just at init.
+  function remarkColumns() {
+    if (window.requestAnimationFrame) requestAnimationFrame(staggerColumns);
+    else staggerColumns();
+  }
+
+  window.addEventListener("load", remarkColumns);
+
+  var staggerTimer;
+  window.addEventListener("resize", function () {
+    clearTimeout(staggerTimer);
+    staggerTimer = setTimeout(remarkColumns, 120);
+  });
+
   document.addEventListener("corner:lang", function () {
     $$(".card").forEach(paintCard);
     paintThemeButton(currentTheme());

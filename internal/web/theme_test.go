@@ -63,6 +63,7 @@ func TestThemeToggleMarkup(t *testing.T) {
 
 	for _, want := range []string{
 		`id="theme-toggle"`,
+		`id="theme-glyph"`,
 		`id="theme-label"`,
 		`data-i18n="theme.auto"`,
 		`<html lang="en">`,

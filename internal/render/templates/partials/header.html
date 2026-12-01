@@ -1,9 +1,24 @@
 {{define "header"}}
 <header class="site-head">
   <a class="wordmark" href="/">corner</a>
-  <nav class="head-nav">
-    <a href="/history"{{if eq .Path "/history"}} aria-current="page"{{end}} data-i18n="nav.history">everything</a>
-    <a href="/search"{{if eq .Path "/search"}} aria-current="page"{{end}} data-i18n="nav.search">search</a>
-  </nav>
+
+  <div class="head-right">
+    <nav class="head-nav">
+      <a href="/history"{{if eq .Path "/history"}} aria-current="page"{{end}} data-i18n="nav.history">everything</a>
+      <a href="/search"{{if eq .Path "/search"}} aria-current="page"{{end}} data-i18n="nav.search">search</a>
+    </nav>
+
+    <div class="head-toggles">
+      <button class="toggle" id="lang-toggle" type="button"
+              data-i18n-aria="footer.lang_aria" aria-label="change language">
+        <span id="lang-label">中文</span>
+      </button>
+      <button class="toggle" id="theme-toggle" type="button" aria-pressed="false"
+              data-i18n-aria="footer.theme_aria" aria-label="change theme">
+        <span class="glyph" id="theme-glyph" aria-hidden="true">◐</span>
+        <span class="sr-only" id="theme-label" data-i18n="theme.auto">auto</span>
+      </button>
+    </div>
+  </div>
 </header>
 {{end}}

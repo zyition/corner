@@ -26,9 +26,10 @@ type PageData struct {
 	ThemeScript template.JS
 	I18nScript  template.JS
 
-	Home  bool
-	Count int    // live sentences, for the hero tally
-	Query string // search term
+	Home   bool
+	Narrow bool   // prose-like pages keep the 42rem measure
+	Count  int    // live sentences, for the hero tally
+	Query  string // search term
 
 	Cards []CardView
 	Post  *CardView // permalink
@@ -172,15 +173,22 @@ func (s *Server) page(r *http.Request, name string) PageData {
 	case "feedback":
 		d.Title = "corner — Write to me"
 		d.NoIndex = true
+		d.Narrow = true
 	case "privacy":
 		d.Title = "corner — Privacy"
 		d.Description = "What corner keeps: nothing about you."
+		d.Narrow = true
+	case "permalink":
+		// One sentence is a reading page, not a wall.
+		d.Narrow = true
 	case "notfound":
 		d.Title = "corner — not here"
 		d.NoIndex = true
+		d.Narrow = true
 	case "error":
 		d.Title = "corner — something broke"
 		d.NoIndex = true
+		d.Narrow = true
 	}
 	return d
 }

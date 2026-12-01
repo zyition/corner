@@ -1255,42 +1255,49 @@ same-origin`. HSTS belongs in nginx, not in the app (dev runs on plain HTTP).
 
 ```go
 // internal/feed/layout.go
-func PadClass(id int64) string {   // 9 classes, 3 × 3
-	h := mix64(uint64(id))
-	y := int(h & 3) % 3        // 0,1,2  → +0,+2,+4 px vertical
-	x := int((h >> 8) & 3) % 3 // 0,1,2  → +0,+2,+4 px horizontal
-	return "p-" + strconv.Itoa(y) + "-" + strconv.Itoa(x)
+func PadClass(id int64) string {   // 9 classes
+	h := Mix64(uint64(id))
+	return "p-" + strconv.FormatUint(h%3, 10) + "-" + strconv.FormatUint((h>>8)%3, 10)
 }
-func GapClass(id int64) string {   // 3 classes
-	return "g-" + strconv.Itoa(int((mix64(uint64(id))>>16)%3))  // 10,12,14 px
+func GapClass(id int64) string {   // 4 classes
+	return "g-" + strconv.FormatUint((Mix64(uint64(id))>>16)%4, 10)
 }
 ```
 
-- Derived from the **internal id**, not the hashid: no coupling to
-  `HASHIDS_SALT`, and it is already an int64 in hand (no string hashing).
-- `mix64` (§7.3) so consecutive ids do not alternate in a visible pattern —
-  `id % 3` would produce a diagonal stripe down the page, which is worse than
-  a uniform grid.
+Three independent dimensions vary per card, because one is not enough to stop a
+wall reading as a stack of identical boxes:
+
+| class | drives |
+|---|---|
+| `p-y-x` | vertical padding (14/20/26px top, 10/14/18px bottom) and a ragged left edge via `margin-left` (0/10/20px) |
+| `g-n` | top offset (0/8/18/28px) and bottom gap (14/18/22/26px) |
+| `col-b`, `col-c` | added by app.js to the first card of columns 2 and 3: +26px / +52px |
+
+- Derived from the **internal id**, not the hashid: no coupling to the salt, and
+  it is already an int64 in hand.
+- `Mix64` so consecutive ids do not stripe; `id % 3` would draw a visible
+  diagonal down the page.
 - Deterministic ⇒ part of the cached bytes, no layout jumping between renders.
 
-### 11.2 Why classes instead of inline styles
+### 11.2 Three things that are easy to get wrong
 
-Inline `style="padding:…"` would be the obvious implementation, but it forces
-`style-src 'unsafe-inline'` into the CSP forever, and on a page whose whole
-aesthetic is "restrained", `unsafe-inline` is the one thing that would let a
-future injection actually style something. So:
+**Padding, not margin, for the stagger.** In a multi-column box the top margin of
+the first item in each column *collapses away*. The first implementation put the
+offset in `margin-top` and the wall came out perfectly level — every card on one
+baseline, which is exactly what the design was trying to avoid. The offset now
+lives in `padding-top`, which never collapses. The bottom gap stays a margin so
+it collapses between siblings instead of doubling.
 
-```css
-.card            { padding: 18px 20px; margin: 0 0 12px; }
-.p-0-0{--py:0px;--px:0px}  .p-0-1{--py:0px;--px:2px}  .p-0-2{--py:0px;--px:4px}
-.p-1-0{--py:2px;--px:0px}  .p-1-1{--py:2px;--px:2px}  .p-1-2{--py:2px;--px:4px}
-.p-2-0{--py:4px;--px:0px}  .p-2-1{--py:4px;--px:2px}  .p-2-2{--py:4px;--px:4px}
-.card { padding: calc(18px + var(--py)) calc(20px + var(--px)); }
-.g-0{margin-bottom:10px} .g-1{margin-bottom:12px} .g-2{margin-bottom:14px}
-```
+**Column tops.** `column-count` always starts every column at the same y, so
+"masonry" alone still reads as a grid. app.js measures `getBoundingClientRect().left`,
+groups cards into columns and adds `col-b`/`col-c` to the first card of columns 2
+and 3; CSS pushes those down. It re-measures on `load` and on a debounced
+`resize`. Without JS the wall is simply level — the degradation is cosmetic.
 
-Total: 12 tiny rules, ~600 bytes, no per-card inline bytes in the HTML (which
-matters: 12 cards × ~40 bytes of style attribute on every cached render).
+**No boxes.** A card is a text block plus a one-sided hairline, not a bordered
+rectangle: identical rounded boxes were the original complaint. Controls
+(`input`, `textarea`, buttons) do keep a hairline box, because a control should
+look like a control.
 
 ### 11.3 Intentional side effects
 
@@ -1303,8 +1310,10 @@ matters: 12 cards × ~40 bytes of style attribute on every cached render).
   columns). One column on mobile, one column on desktop with a `max-width:
   640px` measure. A 2-column grid would need equal heights and would kill the
   whole point.
-- Asymmetry budget stays ≤ 4 px per side and ≤ 4 px per gap, which is below
-  the threshold where a reader thinks the CSS is broken (SPEC says 2–4 px).
+- The asymmetry budget is deliberately larger than the original 2–4 px: on a
+  review pass it was invisible at that scale, which defeated the point.
+- Horizontal offsets move only the left edge, so the right edge stays aligned
+  per column and the text never looks accidentally indented.
 
 ---
 

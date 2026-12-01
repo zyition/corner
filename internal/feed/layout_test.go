@@ -24,8 +24,8 @@ func TestLayoutClassesAreDeterministicAndInRange(t *testing.T) {
 	if len(seenPad) != 9 {
 		t.Fatalf("expected all 9 padding classes over 500 ids, got %d: %v", len(seenPad), seenPad)
 	}
-	if len(seenGap) != 3 {
-		t.Fatalf("expected all 3 gap classes, got %d: %v", len(seenGap), seenGap)
+	if len(seenGap) != 4 {
+		t.Fatalf("expected all 4 gap classes, got %d: %v", len(seenGap), seenGap)
 	}
 }
 

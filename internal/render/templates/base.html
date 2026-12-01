@@ -1,12 +1,14 @@
 {{define "base"}}<!doctype html>
 <html lang="en">
 {{template "head" .}}
-<body{{if .Home}} class="home"{{end}}>
+<body{{if .Home}} class="home"{{else if .Narrow}} class="narrow"{{end}}>
+<div class="shell">
 {{template "header" .}}
 <main>
 {{template "main" .}}
 </main>
 {{template "footer" .}}
+</div>
 <script src="{{.Asset "app.js"}}" defer></script>
 <script src="{{.Asset "i18n.js"}}"></script>
 {{/* Last thing in the document on purpose: the pass has to see every

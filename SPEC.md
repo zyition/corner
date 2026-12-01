@@ -218,7 +218,10 @@ Accepted consequences:
 - Serif or humanist sans for post text, monospace only for meta (id, counts, footer).
 - Font size: body 16px, post text 17px, meta 12px. Never larger.
 - Radius max 6px. No gradients. No drop shadows beyond a 1px border.
-- Card spacing irregular by design (vary padding by 2–4px per card, hash-derived) so it does not read as an auto-generated grid. Emitted as one of 9 static classes (`p-0-0` … `p-2-2`) plus 3 gap classes, never an inline `style=` attribute, so CSP stays `style-src 'self'`.
+- The wall is wide, not a narrow column: the shell is up to ~1250px, and only prose pages (`/privacy`, form pages, one post) keep a ~42rem measure. Reading measure inside the wall comes from the column width plus card padding.
+- Cards are packed masonry-style into 1 / 2 / 3 columns (≥900px / ≥1200px), heights follow content.
+- Card spacing is irregular by design, derived from the post id in three dimensions: vertical padding (3 steps), gap and top offset (4 steps), and a ragged left edge (3 steps). That is 9 `p-y-x` classes plus 4 `g-n` classes, never an inline `style=` attribute, so CSP stays `style-src 'self'`. A card is text plus a 1px rule, not a box.
+- The first card of columns 2 and 3 is pushed down, so column tops are offset rather than levelled.
 - Motion: only a 120ms fade/slide on the composer opening. Respect `prefers-reduced-motion`.
 
 ## Admin API
