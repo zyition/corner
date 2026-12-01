@@ -21,6 +21,7 @@ import (
 	"github.com/zyition/corner/internal/config"
 	"github.com/zyition/corner/internal/ids"
 	"github.com/zyition/corner/internal/store"
+	"github.com/zyition/corner/internal/text"
 	"github.com/zyition/corner/internal/web"
 )
 
@@ -69,7 +70,12 @@ func run(healthcheck bool) error {
 		return err
 	}
 
-	srv := web.New(cfg, web.Deps{Log: log, Store: st, IDs: codec})
+	srv := web.New(cfg, web.Deps{
+		Log:    log,
+		Store:  st,
+		IDs:    codec,
+		Filter: text.LoadFilter(),
+	})
 
 	httpSrv := &http.Server{
 		Addr:              cfg.Addr,

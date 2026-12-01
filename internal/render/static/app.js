@@ -1,9 +1,356 @@
-/* corner — client-side glue. Kept boring on purpose: no framework, no build.
+/* corner — client-side glue. No framework, no build step, no cookies.
 
-   This file is loaded with defer. It reads no cookies and sends nothing over
-   the network: every write goes through fetch() from an explicit user action. */
+   Everything here is an enhancement: with JS off the site still reads, and only
+   the write controls do nothing. Nothing is sent anywhere except a same-origin
+   fetch from an explicit user action. */
 (function () {
   "use strict";
 
-  // Wired up as the pages land. Milestone 0 only proves the asset pipeline.
+  var MAX = 200;
+
+  /* ------------------------------------------------------------ helpers */
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  // Translation comes from the inline i18n pass; the English default is the
+  // fallback so this file works on its own.
+  function t(key, fallback) {
+    if (window.CORNER_T) {
+      var s = window.CORNER_T(key, fallback);
+      if (s) return s;
+    }
+    return fallback || key;
+  }
+
+  function store(key, value) {
+    try {
+      if (value === null) { localStorage.removeItem(key); return null; }
+      if (value === undefined) return localStorage.getItem(key);
+      localStorage.setItem(key, value);
+      return value;
+    } catch (e) { return null; }
+  }
+
+  function list(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return [];
+      var v = JSON.parse(raw);
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return []; }
+  }
+
+  function saveList(key, arr) { store(key, JSON.stringify(arr)); }
+
+  // The device id: random, generated once, meaningless anywhere else. It is the
+  // only identifier the server ever sees, and only on writes.
+  function did() {
+    var d = store("corner.did");
+    if (d && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(d)) return d;
+    d = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : fallbackUUID();
+    store("corner.did", d);
+    return d;
+  }
+
+  function fallbackUUID() {
+    var b = new Uint8Array(16);
+    (window.crypto || {}).getRandomValues ? crypto.getRandomValues(b) : b.forEach(function (_, i) { b[i] = Math.floor(Math.random() * 256); });
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    var h = Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+    return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+  }
+
+  function api(path, payload) {
+    return fetch(path, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (body) {
+        if (!res.ok) {
+          var err = new Error((body.error && body.error.code) || "http_" + res.status);
+          err.code = body.error && body.error.code;
+          throw err;
+        }
+        return body;
+      });
+    });
+  }
+
+  function busy(el, on) {
+    if (!el) return;
+    if (on) { el.setAttribute("aria-busy", "true"); el.disabled = true; }
+    else { el.removeAttribute("aria-busy"); el.disabled = false; }
+  }
+
+  /* -------------------------------------------------------- like / delete */
+
+  var liked = list("corner.liked");
+  var mine = list("corner.mine");
+
+  function markLiked(hashid, on) {
+    var i = liked.indexOf(hashid);
+    if (on && i < 0) liked.push(hashid);
+    if (!on && i >= 0) liked.splice(i, 1);
+    saveList("corner.liked", liked);
+  }
+
+  function paintCard(card) {
+    var hashid = card.getAttribute("data-hashid");
+
+    var like = $(".like", card);
+    if (like) like.setAttribute("aria-pressed", liked.indexOf(hashid) >= 0 ? "true" : "false");
+
+    var del = $(".del", card);
+    if (del) del.hidden = mine.indexOf(hashid) < 0;
+  }
+
+  function paintAll() {
+    $$(".card").forEach(paintCard);
+  }
+
+  function setCount(like, n) {
+    var num = $(".n", like);
+    if (!num) return;
+    num.textContent = String(n);
+    // Below three the number is noise (SPEC §Card); the toggle still works.
+    if (n >= 3) num.classList.add("shown");
+    else num.classList.remove("shown");
+  }
+
+  function toggleLike(like) {
+    var hashid = like.getAttribute("data-hashid");
+    var on = like.getAttribute("aria-pressed") !== "true";
+    var num = $(".n", like);
+    var before = parseInt(num ? num.textContent : "0", 10) || 0;
+
+    // Optimistic: paint first, correct from the server afterwards.
+    like.setAttribute("aria-pressed", on ? "true" : "false");
+    setCount(like, Math.max(0, before + (on ? 1 : -1)));
+    markLiked(hashid, on);
+    busy(like, true);
+
+    api(on ? "/api/like" : "/api/unlike", { hashid: hashid, did: did() })
+      .then(function (body) {
+        if (typeof body.likes === "number") setCount(like, body.likes);
+      })
+      .catch(function () {
+        // Revert: the server is the truth.
+        like.setAttribute("aria-pressed", on ? "false" : "true");
+        setCount(like, before);
+        markLiked(hashid, !on);
+      })
+      .then(function () { busy(like, false); });
+  }
+
+  function removeCard(btn) {
+    var hashid = btn.getAttribute("data-hashid");
+    if (!window.confirm(t("card.confirm", "Delete this sentence?"))) return;
+    busy(btn, true);
+    api("/api/delete", { hashid: hashid, did: did() })
+      .then(function () {
+        var card = btn.closest(".card");
+        if (card) card.parentNode.removeChild(card);
+        var i = mine.indexOf(hashid);
+        if (i >= 0) { mine.splice(i, 1); saveList("corner.mine", mine); }
+        if (!$$(".card").length) window.location.reload();
+      })
+      .catch(function () { busy(btn, false); });
+  }
+
+  /* ------------------------------------------------------------ composer */
+
+  function cardEl(data) {
+    function el(tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text) n.textContent = text;
+      return n;
+    }
+
+    var art = el("article", "card p-1-1 g-1 is-new");
+    art.setAttribute("data-hashid", data.hashid);
+    art.appendChild(el("p", "body", data.body));
+    if (data.nick) art.appendChild(el("p", "nick", "— " + data.nick));
+
+    var meta = el("p", "meta");
+
+    var like = el("button", "like");
+    like.type = "button";
+    like.setAttribute("data-hashid", data.hashid);
+    like.setAttribute("aria-pressed", "false");
+    like.setAttribute("aria-label", t("card.like", "like"));
+    var heart = el("span", "heart", "♡");
+    heart.setAttribute("aria-hidden", "true");
+    like.appendChild(heart);
+    like.appendChild(el("span", "n", "0"));
+    meta.appendChild(like);
+
+    var id = el("span", "id");
+    var link = el("a", null, data.hashid);
+    link.href = "/p/" + data.hashid;
+    id.appendChild(link);
+    meta.appendChild(id);
+
+    meta.appendChild(el("span", "when", t("time.today", "today")));
+
+    var del = el("button", "del");
+    del.type = "button";
+    del.hidden = false;
+    del.setAttribute("data-hashid", data.hashid);
+    del.setAttribute("aria-label", t("card.delete_aria", "delete"));
+    del.appendChild(el("span", null, t("card.delete", "delete")));
+    meta.appendChild(del);
+
+    art.appendChild(meta);
+    return art;
+  }
+
+  function initComposer() {
+    var open = $("#compose-open");
+    var form = $("#composer");
+    if (!open || !form) return;
+
+    var body = $("#compose-body", form);
+    var nick = $('input[name="nick"]', form);
+    var counter = $("#compose-counter");
+    var errBox = $("#compose-error");
+    var submit = $("#compose-submit");
+    var cancel = $("#compose-cancel");
+
+    function setOpen(on) {
+      form.hidden = !on;
+      open.setAttribute("aria-expanded", on ? "true" : "false");
+      if (on) {
+        form.setAttribute("data-open", "true");
+        body.focus();
+      } else {
+        form.removeAttribute("data-open");
+      }
+    }
+
+    function count() {
+      var n = Array.from(body.value).length;
+      counter.textContent = n + " / " + MAX;
+      counter.setAttribute("data-over", n > MAX ? "true" : "false");
+    }
+
+    open.addEventListener("click", function () {
+      setOpen(form.hidden);
+    });
+    if (cancel) cancel.addEventListener("click", function () { setOpen(false); });
+    body.addEventListener("input", count);
+    count();
+
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var value = body.value.trim();
+      if (!value) { body.focus(); return; }
+
+      errBox.textContent = "";
+      busy(submit, true);
+
+      api("/api/post", { body: value, nick: nick ? nick.value : "", did: did(), lang: window.CORNER_LANG || "en" })
+        .then(function (out) {
+          mine.push(out.hashid);
+          saveList("corner.mine", mine);
+
+          var list = $(".cards");
+          if (!list) {
+            window.location.reload();
+            return;
+          }
+          var card = cardEl({
+            hashid: out.hashid,
+            body: value,
+            nick: nick ? nick.value.trim() : ""
+          });
+          list.insertBefore(card, list.firstChild);
+          paintCard(card);
+
+          form.reset();
+          count();
+          setOpen(false);
+          card.scrollIntoView({ block: "center", behavior: "smooth" });
+        })
+        .catch(function (e) {
+          if (e.code === "banned_text") errBox.textContent = t("compose.rejected", "That word is not welcome here.");
+          else if (e.code === "too_large" || e.code === "bad_body") errBox.textContent = t("compose.too_long", "One sentence, 200 characters at most.");
+          else errBox.textContent = t("compose.error", "Could not post. Try again?");
+          busy(submit, false);
+        })
+        .then(function () {
+          // On success the button was replaced in the DOM; restoring is harmless.
+          busy(submit, false);
+        });
+    });
+  }
+
+  /* ------------------------------------------------------------ feedback */
+
+  function initFeedback() {
+    var form = $("#feedback-form");
+    if (!form) return;
+
+    var button = $('button[type="submit"]', form);
+    var errBox = $(".form-error", form);
+    var done = $("#feedback-done");
+
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var body = form.elements.body.value.trim();
+      if (!body) { form.elements.body.focus(); return; }
+
+      errBox.textContent = "";
+      busy(button, true);
+
+      api("/api/feedback", {
+        body: body,
+        contact: form.elements.contact.value,
+        did: did()
+      })
+        .then(function () {
+          form.reset();
+          form.hidden = true;
+          if (done) done.hidden = false;
+        })
+        .catch(function () {
+          errBox.textContent = t("feedback.error", "Could not send. Try again?");
+          busy(button, false);
+        });
+    });
+  }
+
+  /* ----------------------------------------------------------------- init */
+
+  function init() {
+    did();
+    paintAll();
+
+    $$(".cards").forEach(function (list) {
+      list.addEventListener("click", function (ev) {
+        var like = ev.target.closest(".like");
+        if (like) { toggleLike(like); return; }
+        var del = ev.target.closest(".del");
+        if (del) { removeCard(del); }
+      });
+    });
+
+    initComposer();
+    initFeedback();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+
+  /* The i18n pass re-runs on language change; repaint dynamic labels. */
+  document.addEventListener("corner:lang", function () {
+    $$(".card").forEach(paintCard);
+  });
 })();

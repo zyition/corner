@@ -1,0 +1,19 @@
+{{define "composer"}}
+<form class="composer" id="composer" hidden novalidate>
+  <label class="field">
+    <span class="field-label" data-i18n="compose.body.label">one sentence</span>
+    <textarea name="body" id="compose-body" rows="3" maxlength="200" required
+              placeholder="One sentence, then stop." data-i18n-ph="compose.placeholder"></textarea>
+  </label>
+  <label class="field">
+    <span class="field-label" data-i18n="compose.nick.label">a name, if you want one</span>
+    <input type="text" name="nick" maxlength="24" autocomplete="off" placeholder="—">
+  </label>
+  <div class="composer-foot">
+    <span class="counter" id="compose-counter" aria-live="polite">0 / 200</span>
+    <p class="form-error" id="compose-error" role="status" aria-live="polite"></p>
+    <button class="btn btn-quiet" type="button" id="compose-cancel" data-i18n="compose.cancel">cancel</button>
+    <button class="btn btn-primary" type="submit" id="compose-submit" data-i18n="compose.submit">post</button>
+  </div>
+</form>
+{{end}}

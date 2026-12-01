@@ -3,11 +3,16 @@
   <p class="body">{{.Body}}</p>
   {{if .Nick}}<p class="nick">— {{.Nick}}</p>{{end}}
   <p class="meta">
-    <span class="like" data-hashid="{{.HashID}}">
+    <button class="like" type="button" data-hashid="{{.HashID}}" aria-pressed="false"
+            aria-label="like" data-i18n-aria="card.like">
       <span class="heart" aria-hidden="true">♡</span><span class="n{{if .ShowLike}} shown{{end}}">{{.Likes}}</span>
-    </span>
+    </button>
     <span class="id"><a href="/p/{{.HashID}}">{{.HashID}}</a></span>
     <span class="when" data-i18n="{{.WhenKey}}"{{if .WhenN}} data-i18n-n="{{.WhenN}}"{{end}}>{{.When}}</span>
+    <button class="del" type="button" data-hashid="{{.HashID}}" hidden
+            aria-label="delete" data-i18n-aria="card.delete_aria">
+      <span data-i18n="card.delete">delete</span>
+    </button>
   </p>
 </article>
 {{end}}

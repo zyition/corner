@@ -4,9 +4,13 @@
   <h1 class="slogan" data-i18n="home.slogan">Say one small thing.</h1>
   <p class="lede" data-i18n="home.lede">One sentence. No account, no name, nothing kept about you.</p>
   <div class="hero-actions">
+    <button class="btn btn-primary" type="button" id="compose-open" aria-expanded="false"
+            aria-controls="composer" data-i18n="compose.open">Write one</button>
     {{if .Count}}<span class="tally" data-i18n="home.count" data-i18n-n="{{.Count}}">{{.Count}} sentences on the wall</span>{{end}}
   </div>
 </section>
+
+{{template "composer" .}}
 
 {{if .Cards}}
 <div class="cards">

@@ -16,6 +16,8 @@ import (
 	"github.com/zyition/corner/internal/store"
 )
 
+var errNoWrites = fmt.Errorf("fakeStore: writes not supported here")
+
 // fakeStore returns a fixed, already-ranked slice: the ranking itself is tested
 // in the store package, and this layer must not re-rank anything.
 type fakeStore struct {
@@ -88,6 +90,28 @@ func (f *fakeStore) GetLive(ctx context.Context, id int64) (store.Post, error) {
 		}
 	}
 	return store.Post{}, store.ErrNotFound
+}
+
+// Write-side stubs: the read tests never touch them; mutableStore (api_test)
+// overrides them with real behaviour.
+func (f *fakeStore) InsertPost(ctx context.Context, body, nick, did, lang string, now int64) (int64, error) {
+	return 0, errNoWrites
+}
+
+func (f *fakeStore) Like(ctx context.Context, postID int64, did string, now int64) (int, error) {
+	return 0, errNoWrites
+}
+
+func (f *fakeStore) Unlike(ctx context.Context, postID int64, did string) (int, error) {
+	return 0, errNoWrites
+}
+
+func (f *fakeStore) SoftDelete(ctx context.Context, postID int64, did string) error {
+	return errNoWrites
+}
+
+func (f *fakeStore) InsertFeedback(ctx context.Context, body, contact string, now int64) (int64, error) {
+	return 0, errNoWrites
 }
 
 // fixedNow sits in the middle of a bucket, so a test can never straddle one.

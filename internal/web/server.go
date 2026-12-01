@@ -9,9 +9,11 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/zyition/corner/internal/abuse"
 	"github.com/zyition/corner/internal/config"
 	"github.com/zyition/corner/internal/ids"
 	"github.com/zyition/corner/internal/store"
+	"github.com/zyition/corner/internal/text"
 )
 
 // Store is the slice of the database this layer is allowed to see. Narrow on
@@ -23,13 +25,20 @@ type Store interface {
 	RecentPage(ctx context.Context, limit, offset int) ([]store.Post, error)
 	Search(ctx context.Context, pattern string, limit, offset int) ([]store.Post, error)
 	GetLive(ctx context.Context, id int64) (store.Post, error)
+
+	InsertPost(ctx context.Context, body, nick, did, lang string, now int64) (int64, error)
+	Like(ctx context.Context, postID int64, did string, now int64) (int, error)
+	Unlike(ctx context.Context, postID int64, did string) (int, error)
+	SoftDelete(ctx context.Context, postID int64, did string) error
+	InsertFeedback(ctx context.Context, body, contact string, now int64) (int64, error)
 }
 
 // Deps is the constructor argument bundle.
 type Deps struct {
-	Log   *slog.Logger
-	Store Store
-	IDs   *ids.Codec
+	Log    *slog.Logger
+	Store  Store
+	IDs    *ids.Codec
+	Filter *text.Filter
 	// Now is the clock, injectable so tests can sit inside one six-hour bucket.
 	// Nil means time.Now.
 	Now func() time.Time
@@ -37,12 +46,13 @@ type Deps struct {
 
 // Server holds the dependencies of every handler. There is no global state.
 type Server struct {
-	cfg   config.Config
-	log   *slog.Logger
-	store Store
-	ids   *ids.Codec
-	views *views
-	now   func() time.Time
+	cfg    config.Config
+	log    *slog.Logger
+	store  Store
+	ids    *ids.Codec
+	filter *text.Filter
+	views  *views
+	now    func() time.Time
 
 	mux *http.ServeMux
 	csp string
@@ -55,13 +65,14 @@ func New(cfg config.Config, d Deps) *Server {
 		d.Now = time.Now
 	}
 	s := &Server{
-		cfg:   cfg,
-		log:   d.Log,
-		store: d.Store,
-		ids:   d.IDs,
-		views: newViews(),
-		now:   d.Now,
-		mux:   http.NewServeMux(),
+		cfg:    cfg,
+		log:    d.Log,
+		store:  d.Store,
+		ids:    d.IDs,
+		filter: d.Filter,
+		views:  newViews(),
+		now:    d.Now,
+		mux:    http.NewServeMux(),
 	}
 	s.csp = buildCSP(nil)
 	s.routes()
@@ -86,6 +97,13 @@ func (s *Server) routes() {
 	s.handle("GET /privacy", cacheHour, http.HandlerFunc(s.privacy))
 	s.handle("GET /feedback", cacheNoStore, http.HandlerFunc(s.feedbackForm))
 
+	// Writes. Every one is same-origin only and never cached.
+	s.write("POST /api/post", http.HandlerFunc(s.apiPost))
+	s.write("POST /api/like", http.HandlerFunc(s.apiLike))
+	s.write("POST /api/unlike", http.HandlerFunc(s.apiUnlike))
+	s.write("POST /api/delete", http.HandlerFunc(s.apiDelete))
+	s.write("POST /api/feedback", http.HandlerFunc(s.apiFeedback))
+
 	// Meta / machine endpoints.
 	s.handle("GET /healthz", cacheNoStore, http.HandlerFunc(s.healthz))
 	s.handle("GET /robots.txt", cacheDay, http.HandlerFunc(s.robots))
@@ -100,6 +118,11 @@ func (s *Server) routes() {
 // table of DESIGN §12.1 stays adjacent to the routes it describes.
 func (s *Server) handle(pattern string, p cachePolicy, h http.Handler) {
 	s.mux.Handle(pattern, withCache(p, h))
+}
+
+// write registers a mutating route: no-store plus the cross-site guard.
+func (s *Server) write(pattern string, h http.Handler) {
+	s.mux.Handle(pattern, withCache(cacheNoStore, abuse.Guard(s.cfg.BaseURL, h)))
 }
 
 func (s *Server) healthz(w http.ResponseWriter, r *http.Request) {
