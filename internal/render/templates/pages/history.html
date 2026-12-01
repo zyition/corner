@@ -1,0 +1,23 @@
+{{define "main"}}
+<div class="page-head">
+  <h1 class="page-title" data-i18n="history.title">Everything</h1>
+  <p class="page-sub" data-i18n="history.sub">Every sentence, newest first.</p>
+</div>
+
+{{if .Cards}}
+<div class="cards">
+  {{range .Cards}}{{template "card" .}}{{end}}
+</div>
+{{else}}
+<div class="empty">
+  <p class="empty-title" data-i18n="history.empty.title">Nothing here yet.</p>
+  <p class="empty-hint" data-i18n="history.empty.hint">The wall is waiting for its first sentence.</p>
+</div>
+{{end}}
+
+<div class="pager">
+  {{if .Pager.HasPrev}}<a href="{{.Pager.PrevURL}}" rel="prev">← <span data-i18n="pager.newer">newer</span></a>{{else}}<span></span>{{end}}
+  <span class="tally">{{.Pager.Label}}</span>
+  {{if .Pager.HasNext}}<a href="{{.Pager.NextURL}}" rel="next"><span data-i18n="pager.older">older</span> →</a>{{else}}<span></span>{{end}}
+</div>
+{{end}}

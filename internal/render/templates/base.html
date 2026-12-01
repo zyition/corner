@@ -6,8 +6,7 @@
 <main>
 {{template "main" .}}
 </main>
-{{/* The <footer> with nav, language and theme toggles arrives once those pages
-     and scripts exist (milestones 5/7/8). No dead links until then. */}}
+{{template "footer" .}}
 <script src="{{.Asset "app.js"}}" defer></script>
 </body>
 </html>{{end}}

@@ -1,0 +1,24 @@
+{{define "main"}}
+<div class="page-head">
+  <h1 class="page-title" data-i18n="feedback.title">Write to me</h1>
+  <p class="page-sub" data-i18n="feedback.sub">Private. Not shown on the wall.</p>
+</div>
+
+<form id="feedback-form" class="composer" novalidate>
+  <label class="field">
+    <span class="field-label" data-i18n="feedback.body.label">message</span>
+    <textarea name="body" maxlength="2000" required
+              placeholder="What is on your mind?" data-i18n-ph="feedback.placeholder"></textarea>
+  </label>
+  <label class="field">
+    <span class="field-label" data-i18n="feedback.contact.label">email or anything (optional)</span>
+    <input type="text" name="contact" maxlength="120" autocomplete="off">
+  </label>
+  <div class="composer-foot">
+    <button class="btn btn-primary" type="submit" data-i18n="feedback.submit">Send</button>
+    <p class="form-error" role="status" aria-live="polite"></p>
+  </div>
+</form>
+
+<p class="notice" id="feedback-done" hidden data-i18n="feedback.done">Thank you. I read everything.</p>
+{{end}}

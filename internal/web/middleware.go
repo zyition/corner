@@ -57,7 +57,7 @@ func (s *Server) recoverPanic(next http.Handler) http.Handler {
 		defer func() {
 			if v := recover(); v != nil {
 				s.log.Error("panic", "value", v, "stack", string(debug.Stack()))
-				w.Header().Set("Cache-Control", string(cacheNoStore))
+				noStoreForErrors(w)
 				plainText(w, http.StatusInternalServerError, "500 internal error\n")
 			}
 		}()

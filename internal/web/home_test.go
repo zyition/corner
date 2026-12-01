@@ -46,6 +46,41 @@ func (f *fakeStore) HomePage(ctx context.Context, cut24h, cut7d int64, limit, of
 	return f.posts[offset:end], nil
 }
 
+func (f *fakeStore) RecentPage(ctx context.Context, limit, offset int) ([]store.Post, error) {
+	if f.err != nil {
+		return nil, f.err
+	}
+	if offset >= len(f.posts) {
+		return nil, nil
+	}
+	end := offset + limit
+	if end > len(f.posts) {
+		end = len(f.posts)
+	}
+	return f.posts[offset:end], nil
+}
+
+func (f *fakeStore) Search(ctx context.Context, pattern string, limit, offset int) ([]store.Post, error) {
+	if f.err != nil {
+		return nil, f.err
+	}
+	needle := strings.Trim(pattern, "%")
+	var hits []store.Post
+	for _, p := range f.posts {
+		if strings.Contains(strings.ToLower(p.Body), strings.ToLower(needle)) {
+			hits = append(hits, p)
+		}
+	}
+	if offset >= len(hits) {
+		return nil, nil
+	}
+	end := offset + limit
+	if end > len(hits) {
+		end = len(hits)
+	}
+	return hits[offset:end], nil
+}
+
 func (f *fakeStore) GetLive(ctx context.Context, id int64) (store.Post, error) {
 	for _, p := range f.posts {
 		if p.ID == id {
@@ -222,7 +257,7 @@ func TestEmptyHome(t *testing.T) {
 
 func TestUnknownPathIs404(t *testing.T) {
 	s := newTestServer(t, seededStore(3))
-	for _, path := range []string{"/nope", "/history", "/p/abc"} {
+	for _, path := range []string{"/nope", "/p/abc", "/p/zzzzzzzzzzzzzzzzzzzz", "/nothing/here"} {
 		w := get(t, s, path, nil)
 		if w.Code != http.StatusNotFound {
 			t.Errorf("%s: status = %d, want 404", path, w.Code)

@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="{{.Asset "style.css"}}">
 <link rel="icon" href="{{.Asset "favicon.svg"}}" type="image/svg+xml">
 <meta name="color-scheme" content="light dark">
+<meta name="robots" content="{{if .NoIndex}}noindex, nofollow{{else}}index, follow{{end}}">
 <meta property="og:site_name" content="corner">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{.Title}}">

@@ -1,7 +1,6 @@
 package web
 
 import (
-	"io"
 	"net/http"
 )
 
@@ -15,7 +14,7 @@ const (
 	cacheHTML300   cachePolicy = "public, max-age=300, s-maxage=300"
 	cacheHour      cachePolicy = "public, max-age=3600"
 	cacheDay       cachePolicy = "public, max-age=86400"
-	cacheImmutable cachePolicy = "public, max-age=31536000, immutable"
+	cacheImmutable             = "public, max-age=31536000, immutable"
 )
 
 // withCache stamps the policy before the handler runs. A handler may override
@@ -28,18 +27,25 @@ func withCache(p cachePolicy, h http.Handler) http.Handler {
 	})
 }
 
-// plainText writes a tiny text response. No Vary, ever: the output does not
-// depend on any request header (DESIGN §12.1).
-func plainText(w http.ResponseWriter, status int, body string) {
-	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	w.WriteHeader(status)
-	io.WriteString(w, body) //nolint:errcheck // nothing to do if the client left
+// noStoreForErrors makes sure a 4xx/5xx is never cached under a URL that might
+// become real later. The route it fell through may have set a cacheable policy
+// (GET / matches every path), so this always overwrites.
+func noStoreForErrors(w http.ResponseWriter) {
+	w.Header().Set("Cache-Control", string(cacheNoStore))
 }
 
-// notFound always reports no-store. The route it fell through may have set a
-// cacheable policy (GET / matches every path), and a 404 must never be cached
-// under a URL that might become real later.
+// notFound renders the 404 page. Render errors fall back to plain text inside
+// renderHTML, so this cannot recurse.
 func (s *Server) notFound(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Cache-Control", string(cacheNoStore))
-	plainText(w, http.StatusNotFound, "404 not found\n")
+	noStoreForErrors(w)
+	d := s.page(r, "notfound")
+	s.renderHTML(w, r, "notfound", d, http.StatusNotFound, "")
+}
+
+// serverError logs the cause and renders the 500 page.
+func (s *Server) serverError(w http.ResponseWriter, r *http.Request, what string, err error) {
+	s.log.Error("handler failed", "what", what, "err", err)
+	noStoreForErrors(w)
+	d := s.page(r, "error")
+	s.renderHTML(w, r, "error", d, http.StatusInternalServerError, "")
 }

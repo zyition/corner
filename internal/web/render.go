@@ -19,11 +19,15 @@ type PageData struct {
 	Description string
 	Canonical   string
 	BaseURL     string
+	NoIndex     bool // search results and forms: do not index
+
+	Home  bool
+	Count int    // live sentences, for the hero tally
+	Query string // search term
 
 	Cards []CardView
 	Post  *CardView // permalink
 	Pager Pager
-	Home  bool
 }
 
 // Asset resolves a static file to "/static/x?v=<hash>". It must be a method,
@@ -46,13 +50,14 @@ type CardView struct {
 	Gap      string // "g-1"
 }
 
-// Pager is the history/search footer. Unused until those pages land.
+// Pager is the history footer.
 type Pager struct {
 	Page    int
 	HasPrev bool
 	HasNext bool
 	PrevURL string
 	NextURL string
+	Label   string
 }
 
 // views holds one template set per page. Each set is a clone of the master
@@ -152,6 +157,23 @@ func (s *Server) page(r *http.Request, name string) PageData {
 	case "home":
 		d.Home = true
 		d.Title = "corner — Say one small thing."
+	case "history":
+		d.Title = "corner — Everything"
+	case "search":
+		d.Title = "corner — Search"
+		d.NoIndex = true
+	case "feedback":
+		d.Title = "corner — Write to me"
+		d.NoIndex = true
+	case "privacy":
+		d.Title = "corner — Privacy"
+		d.Description = "What corner keeps: nothing about you."
+	case "notfound":
+		d.Title = "corner — not here"
+		d.NoIndex = true
+	case "error":
+		d.Title = "corner — something broke"
+		d.NoIndex = true
 	}
 	return d
 }

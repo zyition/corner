@@ -20,6 +20,8 @@ type Store interface {
 	Ping(ctx context.Context) error
 	CountLive(ctx context.Context) (int, error)
 	HomePage(ctx context.Context, cut24h, cut7d int64, limit, offset int) ([]store.Post, error)
+	RecentPage(ctx context.Context, limit, offset int) ([]store.Post, error)
+	Search(ctx context.Context, pattern string, limit, offset int) ([]store.Post, error)
 	GetLive(ctx context.Context, id int64) (store.Post, error)
 }
 
@@ -78,6 +80,11 @@ func (s *Server) Handler() http.Handler {
 func (s *Server) routes() {
 	// Pages.
 	s.handle("GET /", cacheHTML30, http.HandlerFunc(s.home))
+	s.handle("GET /history", cacheHTML30, http.HandlerFunc(s.history))
+	s.handle("GET /search", cacheHTML60, http.HandlerFunc(s.search))
+	s.handle("GET /p/{hashid}", cacheHTML300, http.HandlerFunc(s.permalink))
+	s.handle("GET /privacy", cacheHour, http.HandlerFunc(s.privacy))
+	s.handle("GET /feedback", cacheNoStore, http.HandlerFunc(s.feedbackForm))
 
 	// Meta / machine endpoints.
 	s.handle("GET /healthz", cacheNoStore, http.HandlerFunc(s.healthz))

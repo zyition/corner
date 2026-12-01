@@ -6,7 +6,7 @@
     <span class="like" data-hashid="{{.HashID}}">
       <span class="heart" aria-hidden="true">♡</span><span class="n{{if .ShowLike}} shown{{end}}">{{.Likes}}</span>
     </span>
-    <span class="id">{{.HashID}}</span>
+    <span class="id"><a href="/p/{{.HashID}}">{{.HashID}}</a></span>
     <span class="when" data-i18n="{{.WhenKey}}"{{if .WhenN}} data-i18n-n="{{.WhenN}}"{{end}}>{{.When}}</span>
   </p>
 </article>

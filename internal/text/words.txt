@@ -1,0 +1,30 @@
+# Minimal speed bump, not a moderation system. One entry per line; # is a comment.
+# Latin entries match at word boundaries (so "Scunthorpe" is fine).
+# CJK entries match as substrings, so keep them unambiguous and >= 2 characters.
+fuck
+fucking
+shit
+bullshit
+bitch
+bastard
+asshole
+cunt
+dickhead
+motherfucker
+nigger
+nigga
+faggot
+retard
+retarded
+kike
+spic
+chink
+tranny
+rape
+kys
+婊子
+傻逼
+操你妈
+贱人
+狗日的
+去死吧

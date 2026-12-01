@@ -1,0 +1,31 @@
+{{define "main"}}
+<div class="page-head">
+  <h1 class="page-title" data-i18n="search.title">Search</h1>
+  <p class="page-sub" data-i18n="search.sub">A word, part of a word, or a name.</p>
+</div>
+
+<form class="searchbar" action="/search" method="get" role="search">
+  <input type="search" name="q" value="{{.Query}}" placeholder="a word"
+         data-i18n-ph="search.placeholder" aria-label="search" autocomplete="off" maxlength="64">
+  <button class="btn" type="submit" data-i18n="search.submit">Search</button>
+</form>
+
+{{if .Query}}
+  {{if .Cards}}
+  <p class="tally" data-i18n="search.found" data-i18n-n="{{len .Cards}}">{{len .Cards}} matches</p>
+  <div class="cards">
+    {{range .Cards}}{{template "card" .}}{{end}}
+  </div>
+  {{else}}
+  <div class="empty">
+    <p class="empty-title" data-i18n="search.empty.title">Nothing matched that.</p>
+    <p class="empty-hint" data-i18n="search.empty.hint">Try a shorter word.</p>
+  </div>
+  {{end}}
+{{else}}
+<div class="empty">
+  <p class="empty-title" data-i18n="search.idle.title">Search the wall</p>
+  <p class="empty-hint" data-i18n="search.idle.hint">Everything anyone ever left here.</p>
+</div>
+{{end}}
+{{end}}

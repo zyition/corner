@@ -1,6 +1,11 @@
 {{define "main"}}
 <section class="hero">
-  <h1 data-i18n="home.slogan">Say one small thing.</h1>
+  <p class="eyebrow" data-i18n="hero.eyebrow">an anonymous wall</p>
+  <h1 class="slogan" data-i18n="home.slogan">Say one small thing.</h1>
+  <p class="lede" data-i18n="home.lede">One sentence. No account, no name, nothing kept about you.</p>
+  <div class="hero-actions">
+    {{if .Count}}<span class="tally" data-i18n="home.count" data-i18n-n="{{.Count}}">{{.Count}} sentences on the wall</span>{{end}}
+  </div>
 </section>
 
 {{if .Cards}}
@@ -8,6 +13,9 @@
   {{range .Cards}}{{template "card" .}}{{end}}
 </div>
 {{else}}
-<p class="empty" data-i18n="home.empty">Nobody has said anything yet.</p>
+<div class="empty">
+  <p class="empty-title" data-i18n="home.empty.title">Nobody has said anything yet.</p>
+  <p class="empty-hint" data-i18n="home.empty.hint">Be the first one.</p>
+</div>
 {{end}}
 {{end}}

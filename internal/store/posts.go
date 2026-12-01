@@ -91,3 +91,45 @@ func scanPosts(rows *sql.Rows) ([]Post, error) {
 	}
 	return out, nil
 }
+
+// RecentPage returns live posts newest first: the /history list, and the
+// fallback order behind /search (DESIGN §13.4).
+//
+// Callers ask for limit+1 and drop the extra row, which is how "is there a next
+// page" is answered without a second COUNT over a scan.
+func (s *Store) RecentPage(ctx context.Context, limit, offset int) ([]Post, error) {
+	const q = `
+		SELECT ` + postColumns + `
+		FROM posts
+		WHERE deleted = 0
+		ORDER BY created_at DESC, id DESC
+		LIMIT ?1 OFFSET ?2`
+
+	rows, err := s.db.QueryContext(ctx, q, limit, offset)
+	if err != nil {
+		return nil, fmt.Errorf("store: recent page: %w", err)
+	}
+	defer rows.Close()
+	return scanPosts(rows)
+}
+
+// Search matches body or nick with a LIKE pattern the caller has already
+// escaped (see text.EscapeLike). lower() makes ASCII folding explicit; CJK is
+// unaffected by it, which is what we want.
+func (s *Store) Search(ctx context.Context, pattern string, limit, offset int) ([]Post, error) {
+	const q = `
+		SELECT ` + postColumns + `
+		FROM posts
+		WHERE deleted = 0
+		  AND (lower(body) LIKE lower(?1) ESCAPE '\'
+		       OR lower(nick) LIKE lower(?1) ESCAPE '\')
+		ORDER BY created_at DESC, id DESC
+		LIMIT ?2 OFFSET ?3`
+
+	rows, err := s.db.QueryContext(ctx, q, pattern, limit, offset)
+	if err != nil {
+		return nil, fmt.Errorf("store: search: %w", err)
+	}
+	defer rows.Close()
+	return scanPosts(rows)
+}
