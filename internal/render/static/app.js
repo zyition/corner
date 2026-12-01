@@ -332,6 +332,26 @@
     });
   }
 
+  /* ------------------------------------------------------------ language */
+
+  // The label names the *other* language, so it is deliberately not translated:
+  // a translated "switch to 中文" would be a loop.
+  function paintLangButton(lang) {
+    var label = document.getElementById("lang-label");
+    if (label) label.textContent = lang === "zh" ? "EN" : "中文";
+  }
+
+  function initLang() {
+    paintLangButton(window.CORNER_LANG || "en");
+    var btn = document.getElementById("lang-toggle");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var next = (window.CORNER_LANG === "zh") ? "en" : "zh";
+      if (window.CORNER_SET_LANG) window.CORNER_SET_LANG(next);
+      else paintLangButton(next);
+    });
+  }
+
   /* ------------------------------------------------------------ feedback */
 
   function initFeedback() {
@@ -383,6 +403,7 @@
     });
 
     initTheme();
+    initLang();
     initComposer();
     initFeedback();
   }
@@ -397,5 +418,6 @@
   document.addEventListener("corner:lang", function () {
     $$(".card").forEach(paintCard);
     paintThemeButton(currentTheme());
+    paintLangButton(window.CORNER_LANG || "en");
   });
 })();

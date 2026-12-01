@@ -8,6 +8,7 @@
 </main>
 {{template "footer" .}}
 <script src="{{.Asset "app.js"}}" defer></script>
+<script src="{{.Asset "i18n.js"}}"></script>
 {{/* Last thing in the document on purpose: the pass has to see every
      [data-i18n] node, so it accepts at most one frame of English (DESIGN §9.5). */}}
 <script>{{.I18nScript}}</script>
