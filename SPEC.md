@@ -84,7 +84,7 @@ counts with no `likes` rows.
 
 - Hero: slogan. The HTML ships English; zh is substituted in the browser (§i18n).
 - A quiet `+` button (not a text input sitting open). Click → composer slides open in place: textarea (max 200 chars, live counter), optional nickname field, submit.
-- Below: **12 cards**, server-rendered.
+- Below: **12 notes** (a wall of sticky notes), server-rendered.
 - Footer: tiny links — `history`, `search`, `feedback`, language toggle (client-side only), theme toggle.
 
 ### `/history` — full list, paginated 30 per page.
@@ -118,14 +118,22 @@ Codes are stable ASCII. There is no public JSON read API.
 
 ## Card
 
+**A post is a sticky note on a wall**, not a list row. Full spec: `DESIGN-UI-V2.md`.
+
 ```
-┌─────────────────────────────────┐
-│ 今天什么都没发生，我很满意。        │
-│                                 │
-│ — 昵称（可选，没有就不显示）         │
-│ ♡ 7      k3p9xq        ×删        │
-└─────────────────────────────────┘
+┌────────────────────────────┐
+│ #k3p9xq                    │  ← public id, top-left, one shade lighter
+│                            │
+│ 今天什么都没发生，          │  ← body 17/24, max 5 lines
+│ 我很满意。                 │
+│                            │
+│ 昵称                        │  ← own line, nowrap + ellipsis
+│ ♥ 8             3 天前   ×  │  ← like left / time right / delete as ×
+└────────────────────────────┘
 ```
+
+- Body is clamped to **5 lines**; `.note` itself must not clip (the tape sits 8px above it).
+- The whole note is a link to `/p/{hashid}` via a stretched `::after` on the id link; like and delete are `position: relative; z-index: 1` so they stay clickable.
 
 - Like count always shown, including 0: a fresh sentence that stays silent when you press the heart reads as broken.
 - The heart is an inline SVG sprite (`#i-heart`): outline when idle, solid when liked. The state changes shape, not only colour, so it survives colour blindness and greyscale.
@@ -210,21 +218,55 @@ Accepted consequences:
 ### Design tokens
 
 ```
---paper   #FAFAF7      (light bg)        dark: #14140F
---ink     #16161A      (light fg)        dark: #EDEAE2
---muted   #7A7871                        dark: #8A867C
---line    #E4E1D8                        dark: #2A2A24
---signal  #0B7A4B      (interaction only: focus ring, active like)
+--desk         #E6DECD   (page, warm)      dark: #14110D
+--desk-2       #DAD1BE                     dark: #1B1813
+--surface      #F3EFE4   (dialogs)         dark: #1F1B15
+--ink          #2B2721   (note text)       dark: #E8E2D4
+--ink-2        #665D50   (id, meta)        dark: #B5AB97
+--rule         #D8D2C2                     dark: #2E2A22
+--accent       #B4502F   (interaction)     dark: #E9A277
+--accent-soft  rgba(180,80,47,.10)         dark: rgba(233,162,119,.14)
+--tape         rgba(246,238,205,.62)       dark: rgba(255,246,214,.10)
 ```
 
-- Serif or humanist sans for post text, monospace only for meta (id, counts, footer).
-- Font size: body 16px, post text 17px, meta 12px. Never larger.
-- Radius max 6px. No gradients. No drop shadows beyond a 1px border.
-- The wall is wide, not a narrow column: the shell is up to ~1250px, and only prose pages (`/privacy`, form pages, one post) keep a ~42rem measure. Reading measure inside the wall comes from the column width plus card padding.
-- Cards are packed masonry-style into 1 / 2 / 3 columns (≥900px / ≥1200px), heights follow content.
-- Card spacing is irregular by design, derived from the post id in three dimensions: vertical padding (3 steps), gap and top offset (4 steps), and a ragged left edge (3 steps). That is 9 `p-y-x` classes plus 4 `g-n` classes, never an inline `style=` attribute, so CSP stays `style-src 'self'`. A card is text plus a 1px rule, not a box.
-- The first card of columns 2 and 3 is pushed down, so column tops are offset rather than levelled.
-- Motion: only a 120ms fade/slide on the composer opening. Respect `prefers-reduced-motion`.
+Paper tints (5, chosen per post; deliberately distinct in dark mode as well):
+
+```
+light  #FCF4DA #FAE6DD #F3EFE2 #FBEBCF #E9F0E1
+dark   #3B342B #3D2F2A #35332C #3E372C #30382F
+```
+
+**Token migration map** — the old names must not survive, they would silently pick up new
+meanings: `--paper`→`--desk`, `--muted`→`--ink-2`, `--line`→`--rule`,
+`--signal`→`--accent`, `--signal-soft`→`--accent-soft`, `--card`→`--surface`.
+`--ink-soft` collapses into `--ink`.
+
+- Serif for post text, monospace only for the id, meta and footer.
+- Body 17/24, meta 12/16, note id 12/16. **Slogan may go up to 56px**; nothing else above
+  17px. (This replaces the old "never larger".)
+- Radius: notes 2px, controls 4px, dialogs 8px. No gradients anywhere.
+- **Shadows are allowed only on posts** (and the dialog, same budget), as paper contact:
+  two layers, blur ≤ 22px, negative spread, alpha ≤ 0.18 (light) / 0.55 (dark).
+  No shadow on chrome, buttons, inputs, or the header.
+- Notes are laid out in a **Grid of 1 / 2 / 3 / 3 / 4 / 4 / 5 columns** (≤479 / 480 / 768 /
+  900 / 1280 / 1440 / 1680). Prose pages (`/privacy`, forms, one post) keep a ~42rem measure.
+- Five presentation dimensions are derived from the post id and emitted as **discrete
+  classes** (never an inline `style=`, so CSP stays `style-src 'self'`):
+
+  | class | source |
+  |---|---|
+  | `paper-N` | `Mix64(id) % 5` |
+  | `tilt-1…4` | `(Mix64(id) >> 8) % 4` → 0.5/1.0/1.5/2.0 deg |
+  | `off-0…3` | `(Mix64(id) >> 16) % 4` → 0/8/16/24 px |
+  | `taped` | `(Mix64(id) >> 24) % 3 == 0` |
+  | `lean-p/n` | strict alternation in render order (server-side) |
+  | `dly-0…11` | render index, first 12 notes only |
+
+- Tilt is ±2° max, halved below 480px; even-column breakpoints flip the sign every 2nd row
+  so a column never reads as a stripe.
+- Motion budget: entrance 380ms, hover 200ms, press 90ms down / 160ms up, like twitch 300ms.
+  No bounce, no spin, no infinite loop, no scroll hijack. Respect `prefers-reduced-motion`
+  (all transforms and durations to zero).
 
 ## Admin API
 
@@ -273,7 +315,7 @@ sweeper, nothing that reads the client address. The Go process never looks at
 `RemoteAddr`, `X-Real-IP` or `X-Forwarded-For`, and therefore holds no IP
 anywhere, not even in memory. If the box is ever hammered, throttle at the edge.
 
-- Post body: strip control chars, collapse `\n{3,}` → `\n\n`, cap at 3 rendered lines with CSS `-webkit-line-clamp`.
+- Post body: strip control chars, collapse `\n{3,}` → `\n\n`, cap at **5** rendered lines with CSS `-webkit-line-clamp` (on the body block only; the note itself must not clip).
 - Local profanity list (`filter/words.txt`): word-boundary match for Latin words (plain substring would ban "Scunthorpe"), substring match for CJK (no segmenter, so the list must avoid ambiguous one-character entries). A speed bump, not a guarantee. **No LLM, no outbound call.** This is load-bearing: sending user text to a third party is worse than the risk it mitigates.
 - Max 200 runes; reject empty after trim.
 
