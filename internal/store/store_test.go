@@ -98,16 +98,16 @@ func TestHomePageOrdering(t *testing.T) {
 	}
 
 	insert("old-none", 0, now-10*86400, 0)  // 0
-	insert("fresh", 0, now-3600, 0)         // 10
-	insert("liked-old", 1, now-10*86400, 0) // 20
-	insert("week", 0, now-3*86400, 0)       // 5
+	insert("fresh", 0, now-3600, 0)         // 20
+	insert("liked-old", 1, now-10*86400, 0) // 4
+	insert("week", 0, now-3*86400, 0)       // 8
 	insert("gone", 99, now, 1)              // deleted: must never appear
 
 	got, err := s.HomePage(ctx, cut24h, cut7d, 10, 0)
 	if err != nil {
 		t.Fatalf("HomePage: %v", err)
 	}
-	want := []string{"liked-old", "fresh", "week", "old-none"}
+	want := []string{"fresh", "week", "liked-old", "old-none"}
 	if len(got) != len(want) {
 		t.Fatalf("got %d posts, want %d", len(got), len(want))
 	}
@@ -123,8 +123,58 @@ func TestHomePageOrdering(t *testing.T) {
 	if err != nil {
 		t.Fatalf("HomePage offset: %v", err)
 	}
-	if len(tail) != 2 || tail[0].Body != "week" || tail[1].Body != "old-none" {
-		t.Fatalf("offset page = %v, want [week old-none]", bodies(tail))
+	if len(tail) != 2 || tail[0].Body != "liked-old" || tail[1].Body != "old-none" {
+		t.Fatalf("offset page = %v, want [liked-old old-none]", bodies(tail))
+	}
+}
+
+// TestHomePageColdStartWeights pins the cold-start weighting (DESIGN §7.5): a
+// 0-like post from the last 24 h scores 20, which ties a 5-like post from
+// before the window and beats any old post with ≤4 likes. On the tie, the
+// higher id (newer row) comes first, so the new post wins the shelf.
+func TestHomePageColdStartWeights(t *testing.T) {
+	s, ctx := newTestStore(t)
+
+	if _, err := s.db.ExecContext(ctx, `DELETE FROM posts`); err != nil {
+		t.Fatalf("clear: %v", err)
+	}
+
+	const now = int64(1_700_000_000)
+	cut24h := now - 86400
+	cut7d := now - 7*86400
+
+	insert := func(body string, likes int, createdAt int64) {
+		t.Helper()
+		if _, err := s.db.ExecContext(ctx,
+			`INSERT INTO posts(body, nick, did, lang, likes, deleted, created_at)
+			 VALUES(?, NULL, ?, 'en', ?, 0, ?)`,
+			body, "11111111-1111-1111-1111-111111111111", likes, createdAt,
+		); err != nil {
+			t.Fatalf("insert %s: %v", body, err)
+		}
+	}
+
+	// Insert order fixes id order: old4=1 old5=2 old2=3 week0=4 new0=5.
+	insert("old4", 4, now-10*86400) // 4*4          = 16
+	insert("old5", 5, now-10*86400) // 5*4          = 20
+	insert("old2", 2, now-10*86400) // 2*4          =  8
+	insert("week0", 0, now-3*86400) // recency 7d   =  8
+	insert("new0", 0, now-3600)     // recency 24h  = 20
+
+	got, err := s.HomePage(ctx, cut24h, cut7d, 10, 0)
+	if err != nil {
+		t.Fatalf("HomePage: %v", err)
+	}
+	// new0 ties old5 at 20 and wins on id DESC; old4 (16) is under both;
+	// week0 ties old2 at 8 and also wins on id DESC.
+	want := []string{"new0", "old5", "old4", "week0", "old2"}
+	if len(got) != len(want) {
+		t.Fatalf("got %d posts, want %d", len(got), len(want))
+	}
+	for i := range want {
+		if got[i].Body != want[i] {
+			t.Fatalf("position %d = %q, want %q", i, got[i].Body, want[i])
+		}
 	}
 }
 

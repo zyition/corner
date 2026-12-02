@@ -27,15 +27,21 @@ func (s *Store) CountLive(ctx context.Context) (int, error) {
 // identical rows (DESIGN §7.2). The score is integer-only so there is no float
 // tie-breaking to reason about:
 //
-//	likes*20 + (last 24h ? 10 : last 7d ? 5 : 0)
+//	likes*4 + (last 24h ? 20 : last 7d ? 8 : 0)
+//
+// Cold-start weighting: during launch the table is mostly seed rows, and a
+// like-heavy old post would otherwise bury every fresh post on home. One
+// recency bump (+20) now exactly cancels a 5-like old post and beats anything
+// with ≤4 likes, so new posts always get exposure while likes still reorder the
+// tail. Likes influence the order; they no longer decide it.
 func (s *Store) HomePage(ctx context.Context, cut24h, cut7d int64, limit, offset int) ([]Post, error) {
 	const q = `
 		SELECT ` + postColumns + `
 		FROM posts
 		WHERE deleted = 0
-		ORDER BY (likes * 20
-		          + CASE WHEN created_at >= ?1 THEN 10
-		                 WHEN created_at >= ?2 THEN 5
+		ORDER BY (likes * 4
+		          + CASE WHEN created_at >= ?1 THEN 20
+		                 WHEN created_at >= ?2 THEN 8
 		                 ELSE 0 END) DESC,
 		         id DESC
 		LIMIT ?3 OFFSET ?4`

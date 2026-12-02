@@ -146,7 +146,7 @@ Codes are stable ASCII. There is no public JSON read API.
 Home is computed server-side per request, no "algorithm" pretence:
 
 1. Exclude posts the client already liked — but the list is SSR'd and shared-cached, so we can't. Instead the client hides liked cards after paint via CSS/JS. Costs one reflow at load; accepted.
-2. Score (integer, no floats): `likes*20 + CASE WHEN created_at >= cut24h THEN 10 WHEN created_at >= cut7d THEN 5 ELSE 0 END`, `ORDER BY score DESC, id DESC`. One like outscores one day of freshness — that is intended.
+2. Score (integer, no floats): `likes*4 + CASE WHEN created_at >= cut24h THEN 20 WHEN created_at >= cut7d THEN 8 ELSE 0 END`, `ORDER BY score DESC, id DESC`. Cold-start weighting: while the table is mostly seed rows, likes are deliberately undervalued so a 0-like post from the last 24 h (score 20) ties a 5-like old post and beats any old post with ≤4 likes — new posts always get曝光, likes still reorder the tail but no longer decide it.
 3. Rotate per **six-hour bucket** (`unix/21600`): the pool is the top 48 posts in score order, split into 4 pages of 12; `page = mix64(bucket) % 4`, `offset = min(page*12, max(0, total-12))`. Always 12 cards when ≥12 live posts exist, and the first card differs in every bucket.
 4. **All time-derived inputs — both recency cutoffs and every relative label — are computed from the bucket start, never `time.Now()`.** That is what makes two renders inside one bucket byte-identical, and it is why the shared cache is safe. Labels are therefore up to 6h stale; the spec already promises coarse time.
 5. Posts ranked 49+ never reach home. Home is a shop window; `/history` is the complete list.

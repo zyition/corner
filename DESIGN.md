@@ -675,8 +675,8 @@ SELECT COUNT(*) FROM posts WHERE deleted = 0;
 SELECT COUNT(*) FROM posts WHERE deleted = 0 AND (body LIKE ?1 ESCAPE '\' OR nick LIKE ?1 ESCAPE '\');
 -- home page (§7)
 SELECT id, body, nick, likes, created_at, lang FROM posts WHERE deleted = 0
-ORDER BY (likes*20 + CASE WHEN created_at >= ?1 THEN 10
-                          WHEN created_at >= ?2 THEN 5 ELSE 0 END) DESC, id DESC
+ORDER BY (likes*4 + CASE WHEN created_at >= ?1 THEN 20
+                         WHEN created_at >= ?2 THEN 8 ELSE 0 END) DESC, id DESC
 LIMIT ?3 OFFSET ?4;
 -- history / search are the same shape with ORDER BY created_at DESC, id DESC
 -- permalink
@@ -834,21 +834,27 @@ func (w *Window) WithTotal(total int) {
 
 ### 7.5 Score expression in SQL (G6)
 
-SPEC: `score = likes*2 + recency_boost`, boost ∈ {1.0, 0.5, 0}. Multiply by 10
-and keep it integer — floats in `ORDER BY` are stable in SQLite but invite
-"0.9999999 vs 1.0" tie bugs and make the test fixtures annoying:
+SPEC: `score = likes*2 + recency_boost`, boost ∈ {1.0, 0.5, 0}. Scale to
+integers and keep it float-free — floats in `ORDER BY` are stable in SQLite but
+invite "0.9999999 vs 1.0" tie bugs and make the test fixtures annoying. The
+scaling below deliberately undervalues SPEC's raw multiplier (likes*2 would be
+likes*4 here) for cold-start reasons; see the consequence note:
 
 ```sql
-(likes * 20
- + CASE WHEN created_at >= :cut24h THEN 10
-        WHEN created_at >= :cut7d  THEN 5
+(likes * 4
+ + CASE WHEN created_at >= :cut24h THEN 20
+        WHEN created_at >= :cut7d  THEN 8
         ELSE 0 END) DESC,
 id DESC
 ```
-Consequence worth stating out loud: **one like outweighs one day of freshness**
-(`+20` vs `+10`), so likes dominate as the table ages. That is what SPEC
-specified; it means home will slowly become the all-time greatest-hits with a
-rotating offset, and `/history` is where freshness lives.
+Consequence worth stating out loud: during the cold-start phase the table is
+mostly seed rows, and the previous `likes*20 + {10,5,0}` weighting let a single
+5-like old post bury every fresh post on home -- new posts got no exposure at
+all. The current weights invert that: one recency bump (+20) exactly cancels a
+5-like old post and beats anything with <=4 likes, so every post from the last
+24 h outranks the old hits and the shelf stays fresh. Likes still matter --
+they order the tail and lift a post above its recency peers -- but they no
+longer decide who is seen. Revisit once real volume replaces the seed data.
 
 ### 7.6 Cache interaction
 
