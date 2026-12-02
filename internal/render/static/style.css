@@ -274,14 +274,33 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
   color: var(--ink-2);
 }
 
-/* End of the wall: a quiet door to the full history, in the footer's voice. */
+/* End of the wall: a quiet door to the full history, in the footer's voice.
+   Right-aligned so the exit reads as the wall's end, 32px off the last note
+   (the footer's own 128px top margin does the breathing room below). */
 .read-all {
-  margin: 64px 0 0;
+  display: flex;
+  justify-content: flex-end;
+  margin: 32px 0 0;
   font-family: var(--mono);
   font-size: 12px;
   line-height: 16px;
 }
-.read-all a { color: var(--ink-2); text-decoration: none; }
+.read-all a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.read-all .chev {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  transition: translate 120ms var(--ease-line);
+}
 
 /* ---------------------------------------------------------------- the blank note (CTA → composer) */
 
@@ -902,7 +921,7 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
   .head-nav { display: none; }
   .composer { width: 200px; min-height: 96px; rotate: 0deg; padding: 16px; }
   .site-foot { margin-top: 80px; }
-  .read-all { margin-top: 48px; }
+  .read-all { margin-top: 32px; }
   .single { max-width: 100%; }
 }
 
@@ -934,6 +953,7 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
   }
   .pager a:hover { color: var(--ink); }
   .read-all a:hover { color: var(--accent); }
+  .read-all a:hover .chev { translate: 2px 0; }
   .backlink:hover { color: var(--accent); }
   .foot-links a:hover { color: var(--accent); text-decoration: underline; }
 }

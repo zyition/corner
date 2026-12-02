@@ -9,7 +9,7 @@ window.CORNER_I18N = {
     "hero.eyebrow": "an anonymous wall",
     "home.slogan": "Say one small thing.",
     "home.lede": "One sentence. No account, no name, nothing kept about you.",
-    "home.read_all": "read everything",
+    "home.read_all": "Read more",
     "home.empty.title": "Nobody has said anything yet.",
     "home.empty.hint": "Be the first one.",
 
@@ -121,7 +121,7 @@ window.CORNER_I18N = {
     "hero.eyebrow": "一面匿名的墙",
     "home.slogan": "世界很吵，一句就好。",
     "home.lede": "一句话。不用账户，不用名字，什么也不会留下。",
-    "home.read_all": "看全部",
+    "home.read_all": "查看更多",
     "home.empty.title": "还没有人说话。",
     "home.empty.hint": "做第一个。",
 

@@ -12,7 +12,7 @@
 <div class="wall">
   {{range .Cards}}{{template "note" .}}{{end}}
 </div>
-<p class="read-all"><a href="/history" data-i18n="home.read_all">read everything</a></p>
+<p class="read-all"><a href="/history"><span data-i18n="home.read_all">Read more</span><svg class="chev" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg></a></p>
 {{else}}
 <div class="empty">
   <p class="empty-title" data-i18n="home.empty.title">Nobody has said anything yet.</p>
