@@ -106,7 +106,9 @@ type postResp struct {
 	// and the two would drift. The server is the only source of note classes.
 	// The server is also the only source of the live count: the client must
 	// not guess it with a local +1, which would drift from the home page's
-	// tally (deleted rows excluded, same query as home.go).
+	// render (deleted rows excluded, same query as home.go). The home page
+	// no longer displays the count, but the field stays: it is part of the
+	// API contract.
 	Class string `json:"cls"`
 	// Count is COUNT(*) over live posts, taken after the insert.
 	Count int `json:"count"`
@@ -149,8 +151,8 @@ func (s *Server) apiPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// The count is read after the insert so the client can update the
-	// .tally without re-fetching the page. Same predicate as the home
+	// The count is read after the insert so the response carries the live
+	// tally without a re-fetch. Same predicate as the home
 	// render (deleted = 0), so the two can never disagree by one.
 	count, err := s.store.CountLive(r.Context())
 	if err != nil {
@@ -243,6 +245,7 @@ type deleteResp struct {
 	// Count is COUNT(*) over live posts, taken after the soft delete. Same
 	// source of truth as postResp.Count: the client must not guess the new
 	// tally with a local -1, which would drift from the home page's render.
+	// The home page no longer displays it; the field stays for the contract.
 	Count int `json:"count"`
 }
 
@@ -275,8 +278,8 @@ func (s *Server) apiDelete(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusInternalServerError, codeBadJSON)
 		return
 	}
-	// The count is read after the delete so the client can update the
-	// .tally without re-fetching the page. Same predicate as the home
+	// The count is read after the delete so the response carries the live
+	// tally without a re-fetch. Same predicate as the home
 	// render (deleted = 0), so the two can never disagree by one.
 	count, err := s.store.CountLive(r.Context())
 	if err != nil {

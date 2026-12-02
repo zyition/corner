@@ -5,7 +5,6 @@
   <p class="lede" data-i18n="home.lede">One sentence. No account, no name, nothing kept about you.</p>
   <div class="hero-foot">
     {{template "composer" .}}
-    {{if .Count}}<span class="tally" data-i18n="home.count" data-i18n-n="{{.Count}}">{{.Count}} sentences on the wall</span>{{end}}
   </div>
 </section>
 
@@ -13,6 +12,7 @@
 <div class="wall">
   {{range .Cards}}{{template "note" .}}{{end}}
 </div>
+<p class="read-all"><a href="/history" data-i18n="home.read_all">read everything</a></p>
 {{else}}
 <div class="empty">
   <p class="empty-title" data-i18n="home.empty.title">Nobody has said anything yet.</p>

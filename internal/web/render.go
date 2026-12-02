@@ -28,7 +28,7 @@ type PageData struct {
 
 	Home   bool
 	Narrow bool   // prose-like pages keep the 42rem measure
-	Count  int    // live sentences, for the hero tally
+	Count  int    // live sentences; the home page no longer shows it, kept for the API contract
 	Query  string // search term
 
 	Cards []CardView
