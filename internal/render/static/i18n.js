@@ -8,14 +8,14 @@ window.CORNER_I18N = {
 
     "hero.eyebrow": "an anonymous wall",
     "home.slogan": "Say one small thing.",
-    "home.lede": "One sentence. No account, no name, nothing kept about you.",
+    "home.lede": "Leave a murmur, leave no trace.",
     "home.read_all": "Read more",
     "home.empty.title": "Nobody has said anything yet.",
     "home.empty.hint": "Be the first one.",
 
     "compose.open": "Write one",
     "compose.body.label": "one sentence",
-    "compose.placeholder": "One sentence, then stop.",
+    "compose.placeholder": "Whisper the ordinary.",
     "compose.nick.label": "sign it, or don't",
     "compose.cancel": "cancel",
     "compose.submit": "post",
@@ -32,7 +32,7 @@ window.CORNER_I18N = {
     "card.confirm_delete": "delete",
     "card.confirm_cancel": "keep it",
 
-    "error.not_yours": "That one belongs to another browser.",
+    "error.not_yours": "That one isn't yours.",
     "error.gone": "That sentence is already gone.",
     "error.server": "Something broke on my side. Try again?",
     "error.network": "No connection. Nothing was lost.",
@@ -100,7 +100,7 @@ window.CORNER_I18N = {
     "footer.theme_aria": "change theme",
     "footer.lang": "language",
     "footer.lang_aria": "change language",
-    "footer.colophon": "no accounts, no tracking, no cookies. built with go and sqlite.",
+    "footer.colophon": "no accounts, no tracking.",
 
     "theme.auto": "auto",
     "theme.light": "light",
@@ -124,14 +124,14 @@ window.CORNER_I18N = {
 
     "hero.eyebrow": "一面匿名的墙",
     "home.slogan": "世界很吵，一句就好。",
-    "home.lede": "一句话。不用账户，不用名字，什么也不会留下。",
+    "home.lede": "留下碎碎念，不留痕迹",
     "home.read_all": "查看更多",
     "home.empty.title": "还没有人说话。",
     "home.empty.hint": "做第一个。",
 
     "compose.open": "写一句",
     "compose.body.label": "一句话",
-    "compose.placeholder": "写一句，就停。",
+    "compose.placeholder": "轻诉此刻寻常",
     "compose.nick.label": "落款随意",
     "compose.cancel": "取消",
     "compose.submit": "贴上去",
@@ -148,7 +148,7 @@ window.CORNER_I18N = {
     "card.confirm_delete": "删掉",
     "card.confirm_cancel": "算了",
 
-    "error.not_yours": "这句话不是这个浏览器写的。",
+    "error.not_yours": "这不是你写的那句。",
     "error.gone": "这句话已经没了。",
     "error.server": "我这边出了点问题，再试一次？",
     "error.network": "网络断了，什么都没丢。",
@@ -216,7 +216,7 @@ window.CORNER_I18N = {
     "footer.theme_aria": "切换主题",
     "footer.lang": "语言",
     "footer.lang_aria": "切换语言",
-    "footer.colophon": "没有账户，没有追踪，没有 cookie。用 go 和 sqlite 写的。",
+    "footer.colophon": "没有账户，没有追踪",
 
     "theme.auto": "跟随系统",
     "theme.light": "浅色",

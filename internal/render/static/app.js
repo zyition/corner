@@ -102,7 +102,7 @@
   }
 
   function errorText(code) {
-    if (code === "not_owner") return t("error.not_yours", "That one belongs to another browser.");
+    if (code === "not_owner") return t("error.not_yours", "That one isn't yours.");
     if (code === "not_found") return t("error.gone", "That sentence is already gone.");
     if (code === "http_500" || code === "internal") return t("error.server", "Something broke on my side. Try again?");
     if (code === "banned_text") return t("compose.rejected", "That word is not welcome here.");
