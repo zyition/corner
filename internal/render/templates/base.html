@@ -29,7 +29,7 @@
 </template>
 
 <template id="tpl-share">
-  <button class="share" type="button" aria-label="save as an image" data-i18n-aria="card.share_aria">
+  <button class="share" type="button" aria-label="share this note" data-i18n-aria="card.share_aria">
     <svg class="ic" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-share"/></svg>
   </button>
 </template>
@@ -47,7 +47,26 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
+{{/* Share: a preview first, actions second — the user should see what is
+     about to be sent. The picture itself is drawn by share.js onto a canvas
+     and shown here scaled by CSS (no inline styles, CSP style-src 'self').
+     The share button stays hidden until canShare proves files are possible,
+     so desktop never sees it. Esc, the done button and a backdrop click
+     all close it. */}}
+<dialog id="share-dialog" class="share-dialog" aria-labelledby="share-title">
+  <h2 class="confirm-title" id="share-title" data-i18n="share.title">Share this note</h2>
+  <p class="share-text" data-i18n="share.text">A picture of the note, ready to send.</p>
+  <div class="share-preview"></div>
+  <div class="share-actions">
+    <button class="btn btn-primary" id="share-copy" type="button" autofocus data-i18n="share.copy">copy picture</button>
+    <button class="btn btn-primary" id="share-send" type="button" hidden data-i18n="share.send">share picture</button>
+    <button class="btn" id="share-link" type="button" data-i18n="share.link">copy link</button>
+    <button class="btn btn-quiet" id="share-close" type="button" data-i18n="share.close">done</button>
+  </div>
+</dialog>
+
 <script src="{{.Asset "app.js"}}" defer></script>
+<script src="{{.Asset "qr.js"}}" defer></script>
 <script src="{{.Asset "share.js"}}" defer></script>
 <script src="{{.Asset "i18n.js"}}"></script>
 {{/* Last thing in the document on purpose: the pass has to see every

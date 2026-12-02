@@ -26,7 +26,7 @@ window.CORNER_I18N = {
     "compose.error": "Could not post. Try again?",
 
     "card.like": "like",
-    "card.share_aria": "save as an image",
+    "card.share_aria": "share this note",
     "card.delete": "delete",
     "card.delete_aria": "delete this sentence",
     "card.confirm_title": "Delete this sentence?",
@@ -108,6 +108,14 @@ window.CORNER_I18N = {
     "theme.light": "light",
     "theme.dark": "dark",
 
+    "share.title": "Share this note",
+    "share.text": "A picture of the note, ready to send.",
+    "share.copy": "copy picture",
+    "share.send": "share picture",
+    "share.link": "copy link",
+    "share.close": "done",
+    "share.copied": "Picture copied.",
+    "share.linked": "Link copied.",
     "share.saved": "Image saved.",
     "share.error": "Could not make the image."
   },
@@ -136,7 +144,7 @@ window.CORNER_I18N = {
     "compose.error": "没发出去，再试一次？",
 
     "card.like": "喜欢",
-    "card.share_aria": "存成图片",
+    "card.share_aria": "分享这一句",
     "card.delete": "删除",
     "card.delete_aria": "删除这句话",
     "card.confirm_title": "删掉这一句？",
@@ -218,6 +226,14 @@ window.CORNER_I18N = {
     "theme.light": "浅色",
     "theme.dark": "深色",
 
+    "share.title": "分享这一句",
+    "share.text": "这便笺做成了图片，可以直接发出去。",
+    "share.copy": "复制图片",
+    "share.send": "分享图片",
+    "share.link": "复制链接",
+    "share.close": "好了",
+    "share.copied": "图片已复制。",
+    "share.linked": "链接已复制。",
     "share.saved": "图片已保存。",
     "share.error": "图片没有生成出来。"
   }
