@@ -238,6 +238,14 @@ type deleteReq struct {
 	Did    string `json:"did"`
 }
 
+type deleteResp struct {
+	OK bool `json:"ok"`
+	// Count is COUNT(*) over live posts, taken after the soft delete. Same
+	// source of truth as postResp.Count: the client must not guess the new
+	// tally with a local -1, which would drift from the home page's render.
+	Count int `json:"count"`
+}
+
 func (s *Server) apiDelete(w http.ResponseWriter, r *http.Request) {
 	var req deleteReq
 	if err := decodeJSON(w, r, &req); err != nil {
@@ -267,7 +275,16 @@ func (s *Server) apiDelete(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusInternalServerError, codeBadJSON)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+	// The count is read after the delete so the client can update the
+	// .tally without re-fetching the page. Same predicate as the home
+	// render (deleted = 0), so the two can never disagree by one.
+	count, err := s.store.CountLive(r.Context())
+	if err != nil {
+		s.log.Error("api: count posts", "err", err)
+		writeErr(w, http.StatusInternalServerError, codeBadJSON)
+		return
+	}
+	writeJSON(w, http.StatusOK, deleteResp{OK: true, Count: count})
 }
 
 type feedbackReq struct {

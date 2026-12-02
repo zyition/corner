@@ -184,6 +184,40 @@ func TestAPIPostCountMatchesLiveRows(t *testing.T) {
 	}
 }
 
+func TestAPIDeleteCountMatchesLiveRows(t *testing.T) {
+	st := newMutable()
+	s := newWriteServer(t, st)
+
+	// Start from two live rows so the delete can be observed in both
+	// directions of the tally.
+	w := postJSON(t, s, "/api/post", `{"body":"x","did":"`+testDid+`"}`, nil)
+	if w.Code != http.StatusCreated {
+		t.Fatalf("post status = %d body=%s", w.Code, w.Body.String())
+	}
+	if got := decodeBody(t, w)["count"]; got != float64(2) {
+		t.Fatalf("after post: count = %v, want 2", got)
+	}
+
+	w = postJSON(t, s, "/api/delete", `{"hashid":"`+s.ids.Encode(1)+`","did":"`+testDid+`"}`, nil)
+	if w.Code != http.StatusOK {
+		t.Fatalf("delete status = %d body=%s", w.Code, w.Body.String())
+	}
+	// The count must be read after the soft delete and exclude the deleted
+	// row, exactly like the home render would afterwards.
+	if got := decodeBody(t, w)["count"]; got != float64(1) {
+		t.Errorf("after delete: count = %v, want 1", got)
+	}
+
+	st.owners[2] = testDid // the fake write path does not track owners itself
+	w = postJSON(t, s, "/api/delete", `{"hashid":"`+s.ids.Encode(2)+`","did":"`+testDid+`"}`, nil)
+	if w.Code != http.StatusOK {
+		t.Fatalf("second delete status = %d body=%s", w.Code, w.Body.String())
+	}
+	if got := decodeBody(t, w)["count"]; got != float64(0) {
+		t.Errorf("after second delete: count = %v, want 0", got)
+	}
+}
+
 func TestAPIPostRejections(t *testing.T) {
 	s := newWriteServer(t, newMutable())
 	cases := []struct {

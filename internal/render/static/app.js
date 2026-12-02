@@ -237,12 +237,23 @@
 
       busy(btn, true);
       api("/api/delete", { hashid: hashid, did: did() })
-        .then(function () {
+        .then(function (out) {
           var note = btn.closest(".note");
           if (note) note.parentNode.removeChild(note);
 
           var i = mine.indexOf(hashid);
           if (i >= 0) { mine.splice(i, 1); saveList("corner.mine", mine); }
+
+          // Same contract as a successful post: the live count comes from the
+          // server (deleteResp.count), never a local -1, so the tally cannot
+          // drift from the home render. Re-apply i18n so home.count re-renders
+          // with the new n and the English singular survives the swap.
+          var tally = $(".tally");
+          if (tally && typeof out.count === "number") {
+            tally.setAttribute("data-i18n-n", out.count);
+            tally.textContent = out.count + " sentences on the wall";
+            if (typeof window.CORNER_APPLY === "function") window.CORNER_APPLY();
+          }
 
           if (!$$(".note").length) window.location.reload();
         })
