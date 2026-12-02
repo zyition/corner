@@ -42,8 +42,9 @@ package 默认 private，private 时 VPS 上要先 `docker login ghcr.io` 才能
 设为 public 后免 login 直接拉。同时打上 v* tag 的版本号镜像
 （如 `ghcr.io/zyition/corner:v1.0.0`）也在同一个 package 里。
 
-compose 已把端口绑定在 `127.0.0.1:8080`（只监听回环，不暴露公网）。要换宿主机端口，
-改 `docker-compose.yml` 里 `ports` 的左侧，例如 `"127.0.0.1:8090:8080"`。
+compose 已把端口绑定在 `127.0.0.1:8080`（只监回环，不暴露公网）。要换宿主机端口或调
+整资源限制，不用改本文件：所有部署变量都有 `${VAR:-default}` 默认值，在 `.env` 里
+覆写即可，详见下面的「换端口/改资源限制」。
 
 本地构建仍可用作备选：在仓库目录 `docker build -t ghcr.io/zyition/corner:latest .`
 后 `docker compose up -d`（compose 里的 `image` 名字即被本地镜像满足；细节见
@@ -119,7 +120,33 @@ docker compose pull && docker compose up -d
 （`sha-<短hash>` 或 `v<版本号>`），再 `docker compose up -d`
 （迁移只向前，不回退）。
 
-## 7. 常见问题
+## 7. 换端口/改资源限制
+
+`docker-compose.yml` 里所有环境相关参数都走 `${VAR:-default}` 语法，默认值写在
+compose 文件里，不设就生效：
+
+| 变量 | 默认 | 作用 |
+|---|---|---|
+| `HOST_BIND` | `127.0.0.1` | 宿主机绑定地址，保持回环（网关同机反代） |
+| `HOST_PORT` | `8080` | 宿主机端口 |
+| `CONTAINER_PORT` | `8080` | 容器内端口（`ADDR` 由它拼出） |
+| `MEM_LIMIT` | `256m` | 容器内存硬顶（`mem_limit` / `memswap_limit` 同值） |
+| `GO_MEMLIMIT` | `192MiB` | Go 堆软限制（`GOMEMLIMIT`），须明显小于 `MEM_LIMIT` |
+
+例：宿主机 8080 被占，换到 9090 —— 在 `.env` 里加一行：
+
+```bash
+HOST_PORT=9090
+```
+
+然后 `docker compose up -d` 重新创建容器即生效（compose 在创建容器时读 `.env`）。
+nginx 网关的 `proxy_pass` 若也指向 8080，记得同步改成 `http://127.0.0.1:9090;`。
+
+同样的方式可改 `HOST_BIND`（保持回环或网关可达的内网地址，**不要设 0.0.0.0**——
+应用没有公开读的鉴权）、`CONTAINER_PORT`、`MEM_LIMIT` 和 `GO_MEMLIMIT`。收紧内存
+时先降 `GO_MEMLIMIT` 再降 `MEM_LIMIT`，两者保持 ~64 MiB 余量。
+
+## 8. 常见问题
 
 **`database is locked`（日志里偶发）**
 SQLite 单写者。应用已经开了 WAL + `busy_timeout(5000)` + 写事务重试，正常流量不会
@@ -127,8 +154,8 @@ SQLite 单写者。应用已经开了 WAL + `busy_timeout(5000)` + 写事务重�
 结束），或者卷被两个容器共享。确认只有一个 corner 容器在跑。
 
 **端口冲突 `bind: address already in use`**
-8080 被占了。要么换宿主机端口（改 `ports` 左侧），要么找到占用者：
-`ss -ltnp | grep 8080`。
+8080 被占了。在 `.env` 里设 `HOST_PORT=9090` 后 `docker compose up -d`
+（见「换端口/改资源限制」），或找到占用者：`ss -ltnp | grep 8080`。
 
 **改了 `HASHIDS_SALT`，旧链接全 404**
 这是设计行为：短 id 是用 salt 从内部 id 派生的，salt 一变所有已分享的链接都失效。

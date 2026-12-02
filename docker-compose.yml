@@ -1,6 +1,10 @@
 # corner — one service. TLS, domains and logging live in the upstream gateway
 # (nginx), which proxies to 127.0.0.1:8080 on this host. See DEPLOY.md.
 #
+# All deployment-variable values come from `.env` (compose reads it from the
+# project directory) with `${VAR:-default}` fallbacks, so the file below is
+# safe to use as-is. See DEPLOY.md for the full list.
+#
 #   cp .env.example .env   # then fill in the three required values
 #   docker compose pull && docker compose up -d
 
@@ -16,7 +20,9 @@ services:
     restart: unless-stopped
 
     environment:
-      ADDR: ":8080"
+      # ADDR is derived from CONTAINER_PORT so a port remap inside the
+      # container needs no code change.
+      ADDR: ":${CONTAINER_PORT:-8080}"
       DB_PATH: /data/corner.db
       BASE_URL: ${BASE_URL:?set in .env}
       HASHIDS_SALT: ${HASHIDS_SALT:?set in .env}
@@ -25,21 +31,25 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-info}
       GEOIP: "off"
       # Keep the Go heap well inside the container budget (see mem_limit).
-      GOMEMLIMIT: 192MiB
+      # GO_MEMLIMIT must stay below MEM_LIMIT — the gap is headroom for
+      # stacks, GC metadata and non-heap runtime memory.
+      GOMEMLIMIT: ${GO_MEMLIMIT:-192MiB}
       GOGC: "50"
 
     # Bind to loopback only: the gateway on the same host forwards traffic.
     # Never publish this on 0.0.0.0 — the app has no auth on public reads.
+    # HOST_BIND stays a loopback/Gateway-IP default; change HOST_PORT freely.
     ports:
-      - "127.0.0.1:8080:8080"
+      - "${HOST_BIND:-127.0.0.1}:${HOST_PORT:-8080}:${CONTAINER_PORT:-8080}"
 
     volumes:
       - corner-data:/data
 
     # 1 GB host: 256 MiB hard ceiling for the container, 192 MiB soft limit for
     # the Go runtime (GOMEMLIMIT above). Steady state is far below this.
-    mem_limit: 256m
-    memswap_limit: 256m
+    # memswap_limit pins to the same value so swap can't double the budget.
+    mem_limit: ${MEM_LIMIT:-256m}
+    memswap_limit: ${MEM_LIMIT:-256m}
 
     # No HEALTHCHECK directive: the runtime image (distroless) has no shell.
     # Probe it from the host instead — `curl -fsS http://127.0.0.1:8080/healthz`
