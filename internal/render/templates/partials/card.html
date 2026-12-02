@@ -6,11 +6,11 @@
   <p class="note-foot">
     <button class="like" type="button" data-hashid="{{.HashID}}" aria-pressed="false"
             aria-label="like" data-i18n-aria="card.like">
-      <svg class="heart" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg><span class="n">{{.Likes}}</span>
+      <svg class="heart" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg><span class="n">{{.Likes}}</span>
     </button>
     <button class="share" type="button" data-hashid="{{.HashID}}"
             aria-label="share this note" data-i18n-aria="card.share_aria">
-      <svg class="ic" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-share"/></svg>
+      <svg class="ic" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-share"/></svg>
     </button>
     <span class="when" data-i18n="{{.WhenKey}}"{{if .WhenN}} data-i18n-n="{{.WhenN}}"{{end}}>{{.When}}</span>
   </p>

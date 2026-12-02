@@ -189,7 +189,7 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
 
 .wordmark {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 16px;
   letter-spacing: 0.24em;
   text-transform: uppercase;
@@ -203,8 +203,8 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
   display: flex;
   gap: 16px;
   font-family: var(--mono);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
 }
 .head-nav a { color: var(--ink-2); text-decoration: none; }
 .head-nav a[aria-current="page"] { color: var(--ink); }
@@ -218,8 +218,8 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
   border-radius: 4px;
   color: var(--ink-2);
   font-family: var(--mono);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
   padding: 8px;
   cursor: pointer;
   transition: color 120ms linear, border-color 120ms linear, background-color 120ms linear,
@@ -235,7 +235,7 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
 .eyebrow {
   margin: 0 0 24px;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 16px;
   letter-spacing: 0.28em;
   text-transform: uppercase;
@@ -269,7 +269,7 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
 
 .tally {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 16px;
   color: var(--ink-2);
 }
@@ -282,8 +282,8 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
   justify-content: flex-end;
   margin: 32px 0 0;
   font-family: var(--mono);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
 }
 .read-all a {
   display: inline-flex;
@@ -293,8 +293,8 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
   text-decoration: none;
 }
 .read-all .chev {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;
@@ -371,12 +371,12 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
   gap: 16px;
   flex-wrap: wrap;
   font-family: var(--mono);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
 }
-.composer-bar input[type="text"] { flex: 1 1 96px; min-width: 0; font-family: var(--mono); font-size: 12px; }
+.composer-bar input[type="text"] { flex: 1 1 96px; min-width: 0; font-family: var(--mono); font-size: 14px; }
 
-.counter { color: var(--ink-2); font-family: var(--mono); font-size: 12px; line-height: 16px; }
+.counter { color: var(--ink-2); font-family: var(--mono); font-size: 13px; line-height: 16px; }
 .counter[data-over="true"] { color: #B23A2E; }
 :root[data-theme="dark"] .counter[data-over="true"] { color: #E8776A; }
 
@@ -386,7 +386,7 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
   margin: 0;
   min-height: 16px;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 16px;
   color: #A63228;
 }
@@ -430,7 +430,7 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
   display: block;
   margin-bottom: 8px;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 16px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -442,7 +442,7 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
   margin: 16px 0 0;
   padding: 16px 0 16px 16px;
   border-left: 2px solid var(--accent);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 24px;
   color: var(--ink);
 }
@@ -452,8 +452,8 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
 .btn, .btn-primary, .btn-quiet, .btn-danger {
   appearance: none;
   font-family: var(--mono);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
   letter-spacing: 0.04em;
   color: var(--ink);
   background: transparent;
@@ -605,8 +605,8 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
 .note-id {
   margin: 0;
   font-family: var(--mono);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
   letter-spacing: 0.08em;
   color: var(--ink-2);
 }
@@ -635,8 +635,8 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
 .note-nick {
   margin: 16px 0 0;
   font-family: var(--mono);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--ink-2);
   white-space: nowrap;
   overflow: hidden;
@@ -655,8 +655,8 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
   padding-top: 16px;
   margin-top: auto; /* push to the bottom of the paper when there is room */
   font-family: var(--mono);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--ink-2);
 }
 
@@ -682,8 +682,8 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
 .note-foot button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .like .heart {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;
@@ -697,8 +697,8 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
 /* Same glyph spec for the two icon-only footer buttons (like's heart is its
    own rule below): 14px stroke icons in the currentColor. */
 .share .ic, .del .ic {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;
@@ -758,8 +758,8 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
   gap: 16px;
   margin-top: 48px;
   font-family: var(--mono);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
 }
 .pager a { color: var(--ink-2); text-decoration: none; }
 
@@ -770,7 +770,7 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
 }
 .empty p { margin: 0; }
 .empty .empty-title { color: var(--ink); font-size: 17px; line-height: 24px; }
-.empty .empty-hint { margin-top: 8px; font-size: 15px; line-height: 24px; }
+.empty .empty-hint { margin-top: 8px; font-size: 16px; line-height: 24px; }
 
 .prose { max-width: 46ch; }
 .prose p { margin: 0 0 16px; color: var(--ink); }
@@ -781,8 +781,8 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
   display: inline-block;
   margin-top: 32px;
   font-family: var(--mono);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--ink-2);
   text-decoration: none;
 }
@@ -813,7 +813,7 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
 .confirm::backdrop { background: rgb(0 0 0 / 0.45); }
 .confirm form { margin: 0; }
 .confirm-title { margin: 0; font-size: 17px; line-height: 24px; }
-.confirm-text { margin: 8px 0 0; font-size: 15px; line-height: 24px; color: var(--ink-2); }
+.confirm-text { margin: 8px 0 0; font-size: 16px; line-height: 24px; color: var(--ink-2); }
 .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
 
 /* ---------------------------------------------------------------- share dialog */
@@ -859,7 +859,7 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
   stroke-width: 1.6;
   stroke-linecap: round;
 }
-.share-text { margin: 8px 0 0; font-size: 15px; line-height: 24px; color: var(--ink-2); }
+.share-text { margin: 8px 0 0; font-size: 16px; line-height: 24px; color: var(--ink-2); }
 .share-preview { margin: 16px 0 0; }
 .share-preview:empty { display: none; }
 .share-preview canvas {
@@ -878,6 +878,7 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
   flex: 1 1 auto;
   min-width: max-content;
   white-space: nowrap;
+  padding-inline: 8px; /* three buttons must share one row on a 375 screen */
 }
 
 /* Offscreen textarea for share.js's execCommand copy fallback: CSP forbids
@@ -895,8 +896,8 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
   background: var(--ink);
   color: var(--desk);
   font-family: var(--mono);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
   box-shadow: var(--note-shadow);
 }
 
@@ -907,8 +908,8 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
   padding: 24px 0 40px;
   border-top: 1px solid var(--rule);
   font-family: var(--mono);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 13px;
+  line-height: 20px;
   color: var(--ink-2);
 }
 .foot-links {
@@ -916,6 +917,8 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
   align-items: baseline;
   gap: 8px;
   flex-wrap: wrap;
+  font-size: 14px;
+  line-height: 20px;
 }
 .foot-links a { text-decoration: none; color: var(--ink); }
 .foot-links .sep { color: var(--rule); }
@@ -930,7 +933,7 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
   .composer-bar .counter { margin-right: auto; }
   .composer-bar .btn-quiet, .composer-bar .btn-primary { margin-left: 0; }
   .note.taped::before { display: none; }
-  .note-id { font-size: 11px; }
+  .note-id { font-size: 13px; line-height: 16px; }
   .hero { margin-bottom: 48px; }
   .site-head { padding-top: 24px; }
   .head-nav { display: none; }

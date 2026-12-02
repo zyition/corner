@@ -145,8 +145,8 @@
     var svg = document.createElementNS(NS, "svg");
     svg.setAttribute("class", "heart");
     svg.setAttribute("viewBox", "0 0 16 16");
-    svg.setAttribute("width", "12");
-    svg.setAttribute("height", "12");
+    svg.setAttribute("width", "14");
+    svg.setAttribute("height", "14");
     svg.setAttribute("aria-hidden", "true");
     svg.setAttribute("focusable", "false");
     var use = document.createElementNS(NS, "use");
