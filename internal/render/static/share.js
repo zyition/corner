@@ -4,19 +4,20 @@
    busy pattern as like/delete). Clicking it renders a portrait PNG on a
    canvas — the note's own paper tint, tape, grain, serif body — plus the
    permalink and a QR code (encoder in qr.js), then opens the self-drawn
-   #share dialog with a scaled preview of that very canvas. The dialog
-   offers: copy picture (clipboard.write + ClipboardItem), share picture
-   (Web Share API, revealed only after canShare says the browser can carry
-   files, i.e. phones) and copy link. There is no download button on
-   purpose: when the clipboard cannot take an image (e.g. Firefox) copy
-   falls back to a download + toast. Paper height adapts to the body's line
-   count — a short note must not sit on half a page of empty paper —
-   floored so the picture stays clearly portrait, with the QR and footer
-   riding the paper's bottom edge, not the canvas's. The picture is always
-   light paper, whatever theme the viewer has: it is made for chat apps on
-   white backgrounds. Deterministic on purpose — colours are hardcoded
-   (never computedStyle) and tilt/grain derive from the hashid, so the same
-   note renders identically. */
+   #share dialog with a scaled preview of that very canvas. The dialog is
+   the preview and nothing else: the picture leaves via the system share
+   sheet (Web Share API, revealed only after canShare says the browser can
+   carry files, i.e. phones) or a download + toast when there is no dialog
+   and no sheet. There is no copy button on purpose: a phone saves or sends
+   the picture straight from the preview (long-press → save), and every
+   extra row was a wrap-and-shuffle on a 375px screen. Paper height adapts
+   to the body's line count — a short note must not sit on half a page of
+   empty paper — floored so the picture stays clearly portrait, with the QR
+   and footer riding the paper's bottom edge, not the canvas's. The picture
+   is always light paper, whatever theme the viewer has: it is made for
+   chat apps on white backgrounds. Deterministic on purpose — colours are
+   hardcoded (never computedStyle) and tilt/grain derive from the hashid,
+   so the same note renders identically. */
 (function () {
   "use strict";
   /* ----------------------------------- deterministic note decoration ---- */
@@ -209,7 +210,7 @@
 
   /* ------------------------------------------- share dialog: #share ----- */
 
-  var dlg, preview, btnCopy, btnSend, btnLink, current;
+  var dlg, preview;
 
   // The encoder lives in qr.js, loaded before this file (both defer).
   function encodeQR(url) { return window.CORNER_QR ? window.CORNER_QR.encode(url) : null; }
@@ -228,42 +229,6 @@
     toast(t("share.saved", "Image saved."));
   }
 
-  // Clipboard path: PNG blob via ClipboardItem. Browsers that cannot put an
-  // image on the clipboard (Firefox) fall back to the download above — that
-  // is why the dialog has no download button of its own.
-  function copyImage() {
-    if (!current || !current.blob) return;
-    var name = fileName(current.data), done = function () { dlg.close(); };
-    if (navigator.clipboard && window.ClipboardItem) {
-      navigator.clipboard.write([new ClipboardItem({ "image/png": current.blob })])
-        .then(function () { toast(t("share.copied", "Picture copied.")); done(); })
-        .catch(function () { save(current.blob, name); done(); });
-    } else {
-      save(current.blob, name); done();
-    }
-  }
-  function legacyCopy(text) { // last resort: hidden textarea + execCommand
-    var ta = document.createElement("textarea");
-    ta.className = "scratch";
-    ta.value = text;
-    ta.setAttribute("readonly", "");
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand("copy"); } catch (e) {}
-    ta.remove();
-  }
-  function copyLink() {
-    if (!current) return;
-    var url = current.data.url;
-    function ok() { toast(t("share.linked", "Link copied.")); }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(ok, function () { legacyCopy(url); ok(); });
-    } else { legacyCopy(url); ok(); }
-  }
-  function webShare() {
-    if (current && current.file) navigator.share({ files: [current.file] }).catch(function () {});
-  }
-
   function openShare(note, btn) {
     var data = readNote(note);
     if (!data) return;
@@ -272,20 +237,8 @@
     var canvas = document.createElement("canvas");
     if (!draw(canvas, data)) { busy(btn, false); toast(t("share.error", "Could not make the image.")); return; }
     busy(btn, false);
-    current = { data: data, canvas: canvas, blob: null, file: null };
     preview.textContent = "";
     preview.appendChild(canvas); // the dialog shows the real canvas, scaled by CSS
-    btnSend.hidden = true;
-    busy(btnCopy, true);
-    blobOf(canvas).then(function (blob) {
-      if (!current || current.canvas !== canvas) return;
-      current.blob = blob;
-      busy(btnCopy, false);
-      if (!blob) return;
-      try { current.file = new File([blob], fileName(data), { type: "image/png" }); } catch (e) { return; }
-      // The share button only exists where the system sheet can carry files.
-      if (navigator.canShare && navigator.canShare({ files: [current.file] })) btnSend.hidden = false;
-    });
     dlg.showModal();
   }
   // No <dialog> support: behave like the old one-shot flow (share sheet or
@@ -311,14 +264,8 @@
     var el = document.getElementById("share-dialog");
     if (!el || typeof el.showModal !== "function") return;
     preview = el.querySelector(".share-preview");
-    btnCopy = document.getElementById("share-copy");
-    btnSend = document.getElementById("share-send");
-    btnLink = document.getElementById("share-link");
-    if (!preview || !btnCopy || !btnLink) return;
+    if (!preview) return;
     dlg = el; // only fully wired dialogs take over the click
-    btnCopy.addEventListener("click", copyImage);
-    btnLink.addEventListener("click", copyLink);
-    if (btnSend) btnSend.addEventListener("click", webShare);
     var close = document.getElementById("share-close");
     if (close) close.addEventListener("click", function () { dlg.close(); });
     dlg.addEventListener("click", function (ev) { // backdrop click = cancel

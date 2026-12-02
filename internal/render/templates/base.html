@@ -18,6 +18,9 @@
   <symbol id="i-share" viewBox="0 0 16 16">
     <path d="M8 9.5V2M5.2 4.6 8 1.8l2.8 2.8M5.5 6.5H4A1.5 1.5 0 0 0 2.5 8v4.5A1.5 1.5 0 0 0 4 14h8a1.5 1.5 0 0 0 1.5-1.5V8A1.5 1.5 0 0 0 12 6.5h-1.5"/>
   </symbol>
+  <symbol id="i-x" viewBox="0 0 16 16">
+    <path d="M4 4l8 8M12 4l-8 8"/>
+  </symbol>
 </svg>
 
 {{/* Controls that only exist once the client knows it owns something. Kept as
@@ -47,22 +50,19 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-{{/* Share: a preview first, actions second — the user should see what is
-     about to be sent. The picture itself is drawn by share.js onto a canvas
-     and shown here scaled by CSS (no inline styles, CSP style-src 'self').
-     The share button stays hidden until canShare proves files are possible,
-     so desktop never sees it. Esc, the done button and a backdrop click
-     all close it. */}}
+{{/* Share: a preview, nothing else. The picture itself is drawn by share.js
+     onto a canvas and shown here scaled by CSS (no inline styles, CSP
+     style-src 'self'). The button row is gone on purpose: the preview is the
+     dialog — the picture leaves via the system share sheet elsewhere, and a
+     phone saves it by long-pressing the canvas. Esc, the corner X and a
+     backdrop click all close it. */}}
 <dialog id="share-dialog" class="share-dialog" aria-labelledby="share-title">
+  <button class="share-close" id="share-close" type="button" aria-label="close" data-i18n-aria="share.close_aria">
+    <svg class="ic" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>
+  </button>
   <h2 class="confirm-title" id="share-title" data-i18n="share.title">Share this note</h2>
   <p class="share-text" data-i18n="share.text">A picture of the note, ready to send.</p>
   <div class="share-preview"></div>
-  <div class="share-actions">
-    <button class="btn btn-primary" id="share-copy" type="button" autofocus data-i18n="share.copy">copy picture</button>
-    <button class="btn btn-primary" id="share-send" type="button" hidden data-i18n="share.send">share picture</button>
-    <button class="btn" id="share-link" type="button" data-i18n="share.link">copy link</button>
-    <button class="btn btn-quiet" id="share-close" type="button" data-i18n="share.close">done</button>
-  </div>
 </dialog>
 
 <script src="{{.Asset "app.js"}}" defer></script>
