@@ -9,9 +9,7 @@ type cachePolicy string
 
 const (
 	cacheNoStore   cachePolicy = "no-store"
-	cacheHTML30    cachePolicy = "public, max-age=30, s-maxage=30, stale-while-revalidate=300"
-	cacheHTML60    cachePolicy = "public, max-age=60, s-maxage=60"
-	cacheHTML300   cachePolicy = "public, max-age=300, s-maxage=300"
+	cacheNoCache   cachePolicy = "no-cache"
 	cacheHour      cachePolicy = "public, max-age=3600"
 	cacheDay       cachePolicy = "public, max-age=86400"
 	cacheImmutable             = "public, max-age=31536000, immutable"

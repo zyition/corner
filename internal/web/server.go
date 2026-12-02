@@ -106,11 +106,17 @@ func (s *Server) Handler() http.Handler {
 
 func (s *Server) routes() {
 	// Pages.
-	s.handle("GET /", cacheHTML30, http.HandlerFunc(s.home))
-	s.handle("GET /history", cacheHTML30, http.HandlerFunc(s.history))
-	s.handle("GET /search", cacheHTML60, http.HandlerFunc(s.search))
-	s.handle("GET /p/{hashid}", cacheHTML300, http.HandlerFunc(s.permalink))
-	s.handle("GET /privacy", cacheHour, http.HandlerFunc(s.privacy))
+	// Pages. HTML is never trusted to a clock: `no-cache` forces a revalidate
+	// on every use, and the ETag turns that into a 304 when nothing changed.
+	// A deploy therefore reaches every browser on the next navigation, while
+	// unchanged views still cost one conditional request each. The heavy
+	// assets stay on the one-year immutable policy — their URLs are
+	// content-hashed (`?v=<sha8>`), so freshness is carried by the HTML.
+	s.handle("GET /", cacheNoCache, http.HandlerFunc(s.home))
+	s.handle("GET /history", cacheNoCache, http.HandlerFunc(s.history))
+	s.handle("GET /search", cacheNoCache, http.HandlerFunc(s.search))
+	s.handle("GET /p/{hashid}", cacheNoCache, http.HandlerFunc(s.permalink))
+	s.handle("GET /privacy", cacheNoCache, http.HandlerFunc(s.privacy))
 	s.handle("GET /feedback", cacheNoStore, http.HandlerFunc(s.feedbackForm))
 
 	// Writes. Every one is same-origin only and never cached.

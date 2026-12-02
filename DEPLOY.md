@@ -68,6 +68,9 @@ location / {
 - 服务**不读**任何 `X-Forwarded-*` / `X-Real-IP`，加这些头只是为了网关自己的访问日志
   能记到真实地址；不加也不影响功能。
 - 不要给上游配 `proxy_cache`：应用已带 `Cache-Control` / `ETag`，再加一层是重复劳动。
+  HTML 路由是 `no-cache`（浏览器每次使用前都会带 `If-None-Match` 来 revalidate，
+  没变就 304），静态资源带 content-hash 版本串、`immutable` 一年——部署新版本后
+  HTML 里的 `?v=` 引用立即指向新资源，网关和浏览器都不需要任何刷新配置。
 - TLS、HTTP→HTTPS 跳转、HSTS 都在网关已有的 server 块里，与应用无关。
 
 ## 4. 健康检查

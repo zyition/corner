@@ -44,10 +44,9 @@ is a fixed cached list*. There is no third place to cache. Resolution: the word
 plain indexed query — which it is, at a few thousand rows.
 
 **C2 — stable listing vs. shared HTTP cache, and i18n.**
-`Cache-Control: public, s-maxage=30` on HTML whose chrome (buttons, footer,
-time labels) is resolved per-request by language ⇒ a shared cache serves the
-wrong language to the next visitor, and every repair makes it worse:
-`Vary: Cookie` destroys the hit rate, `Vary: Accept-Language` multiplies
+HTML is `no-cache` + ETag: the browser revalidates before every use and a
+shared cache may not reuse it at all, so per-visitor chrome (buttons, footer,
+time labels) resolved in the browser (§9, §10) can never go stale in a proxy.
 variants, a language cookie in the cache key is a special case nobody
 remembers. Resolution (in SPEC): **don't negotiate on the server at all.** One
 version is rendered, in English; translation is a `[data-i18n]` swap done by
@@ -93,7 +92,7 @@ limiting, so the process never reads a client IP. See SPEC §Abuse.)
 | G8 | No migration story at all | schema drift on the box | §6.3 |
 | G9 | Seed posts need a `did`, but a client `did` could equal it | Seed rows deletable / un-deletable weirdness | Reserved `seed:` prefix, rejected by the `did` validator |
 | G10 | "Language split" (see C5) | — | `posts.lang` column |
-| G11 | Deleted/unlisted posts: no rule for permalink of a soft-deleted post, or for the 30s cache of a page that just got a new post | 404s show a cached 200, or a deleted post stays live for a minute | Soft-deleted permalink ⇒ 404 + `no-store`; lists are `max-age=30` and that is accepted |
+| G11 | Deleted/unlisted posts: no rule for permalink of a soft-deleted post, or for a cached page that just got a new post | 404s show a cached 200, or a deleted post stays live | Soft-deleted permalink ⇒ 404 + `no-store`; HTML is `no-cache`, so lists revalidate before use |
 | G12 | Time zone for the day labels (today/yesterday) is undefined | The whole site's labels shift depending on the box's TZ | Fixed `DISPLAY_TZ`, `time/tzdata` embedded, constant per process |
 | G13 | `LIKE '%q%'` needs `ESCAPE` in the SQL, not just in the escaping helper | Escaped `%` matches literally nothing → search silently empty | §13.4 |
 | G14 | Search pages are indexable | Thin, infinite, duplicate pages in Google — the opposite of "looks alive" | `X-Robots-Tag: noindex` on `/search` |
@@ -855,10 +854,12 @@ rotating offset, and `/history` is where freshness lives.
 
 `ETag: W/"h-<bucket>-<page>-<total>"`. Cheap, no body hashing, and it
 distinguishes exactly the inputs that can change the bytes. `Cache-Control:
-public, max-age=30, s-maxage=30, stale-while-revalidate=300`.
+no-cache` — the browser must revalidate before every use; when the bucket has
+not rolled over the ETag answers with a bodyless 304.
 
-Bucket boundary: for up to 30 s a cache can still serve the previous bucket's
-body. Harmless (it is a valid page), no rewrites needed.
+Bucket boundary: between revalidations a browser keeps showing the previous
+bucket's body (it just re-fetched it). Harmless (it is a valid page), no
+rewrites needed.
 
 Tests that pin the contract (no DB needed, `WindowAt` is pure):
 
@@ -1328,17 +1329,26 @@ look like a control.
 
 | route | `Cache-Control` | validator | notes |
 |---|---|---|---|
-| `GET /` | `public, max-age=30, s-maxage=30, stale-while-revalidate=300` | `ETag: W/"h-b-p-t"` | deterministic per bucket (§7) |
-| `GET /history` | same as `/` | `ETag: W/"l-p-t"` | `?page=` is part of the cache key (`$args`) |
-| `GET /search` | `public, max-age=60, s-maxage=60` | `ETag` | + `X-Robots-Tag: noindex` |
-| `GET /p/{hashid}` | `public, max-age=300, s-maxage=300` | `ETag` | 404 branch is `no-store` |
+| `GET /` | `no-cache` | `ETag: W/"h-b-p-t"` | deterministic per bucket (§7); revalidate → 304 |
+| `GET /history` | `no-cache` | `ETag: W/"l-p-t"` | `?page=` is part of the cache key (`$args`) |
+| `GET /search` | `no-cache` | `ETag` | + `X-Robots-Tag: noindex` |
+| `GET /p/{hashid}` | `no-cache` | `ETag: W/"p-..."` | 404 branch is `no-store` |
 | `GET /sitemap.xml` | `public, max-age=3600` | — | regenerated from live rows |
 | `GET /robots.txt` | `public, max-age=86400` | — | static string |
 | `GET /static/*` | `public, max-age=31536000, immutable` | — | URL is `?v=<sha8>` |
 | `GET /healthz` | `no-store` | — | must never be cached by anything |
-| `GET /privacy` | `public, max-age=3600` | — | static content |
+| `GET /privacy` | `no-cache` | — | static content, but HTML freshness beats a year of caching |
 | `POST /api/*` | `no-store` | — | all responses, incl. errors |
 | admin | `no-store` | — | — |
+
+HTML routes are `no-cache` on purpose: the browser may keep the bytes but must
+revalidate before every use, and the weak ETag turns an unchanged page into a
+bodyless 304. The payoff is deploy-time freshness — a new build changes the
+asset URLs (`?v=<sha8>`) in the HTML, and the next navigation picks them up
+with no cache-clearing on anyone's side. The cost is one conditional request
+per HTML navigation, which this traffic can afford. Content-hashed `/static/*`
+stays `immutable` for a year: its freshness is carried entirely by the HTML
+that references it.
 
 **No `Vary` header anywhere.** The bytes do not depend on any request header:
 language is resolved in the browser (§9), the theme in the browser (§10), and

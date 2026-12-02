@@ -254,11 +254,22 @@ func TestETagReturns304(t *testing.T) {
 func TestCacheHeaders(t *testing.T) {
 	s := newTestServer(t, seededStore(3))
 
-	if cc := get(t, s, "/", nil).Header().Get("Cache-Control"); !strings.Contains(cc, "public") {
-		t.Errorf("home Cache-Control = %q", cc)
+	// HTML revalidates every use; the ETag makes the common case a 304.
+	for _, path := range []string{"/", "/history", "/p/" + s.ids.Encode(1), "/privacy"} {
+		if cc := get(t, s, path, nil).Header().Get("Cache-Control"); cc != "no-cache" {
+			t.Errorf("%s Cache-Control = %q, want no-cache", path, cc)
+		}
 	}
+	// Content-hashed assets may live in a browser for a year.
+	if cc := get(t, s, "/static/app.js?v=x", nil).Header().Get("Cache-Control"); cc != "public, max-age=31536000, immutable" {
+		t.Errorf("static Cache-Control = %q", cc)
+	}
+	// Machine endpoints keep their own policies (DESIGN §12.1).
 	if cc := get(t, s, "/healthz", nil).Header().Get("Cache-Control"); cc != "no-store" {
 		t.Errorf("healthz Cache-Control = %q, want no-store", cc)
+	}
+	if cc := get(t, s, "/robots.txt", nil).Header().Get("Cache-Control"); cc != "public, max-age=86400" {
+		t.Errorf("robots Cache-Control = %q, want public, max-age=86400", cc)
 	}
 }
 
