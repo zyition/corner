@@ -169,6 +169,17 @@
     return node;
   }
 
+  // Same pattern as deleteButton: the share icon is owned by share.js's
+  // delegated click handler, the button itself just has to exist.
+  function shareButton(hashid) {
+    var tpl = document.getElementById("tpl-share");
+    if (!tpl) return null;
+    var node = tpl.content.firstElementChild.cloneNode(true);
+    node.setAttribute("data-hashid", hashid);
+    node.setAttribute("aria-label", t("card.share_aria", "save as an image"));
+    return node;
+  }
+
   function paintNote(note) {
     if (!note) return;
     var hashid = note.getAttribute("data-hashid");
@@ -310,6 +321,9 @@
     like.appendChild(heartIcon());
     like.appendChild(el("span", "n", "0"));
     foot.appendChild(like);
+
+    var share = shareButton(data.hashid);
+    if (share) foot.appendChild(share);
 
     foot.appendChild(el("span", "when", t("time.today", "today")));
     art.appendChild(foot);

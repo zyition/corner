@@ -653,6 +653,16 @@ a:hover { color: var(--accent); text-decoration-color: var(--accent); }
 .like[aria-pressed="true"] .heart { fill: currentColor; scale: 1.1; }
 .like .n { font-variant-numeric: tabular-nums; }
 
+.share .ic {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .note .when { margin-left: auto; }
 .note .del { font-size: 16px; line-height: 16px; padding: 4px 8px; }
 .note .del:hover { color: #A63228; }

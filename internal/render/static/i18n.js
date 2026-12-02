@@ -26,6 +26,7 @@ window.CORNER_I18N = {
     "compose.error": "Could not post. Try again?",
 
     "card.like": "like",
+    "card.share_aria": "save as an image",
     "card.delete": "delete",
     "card.delete_aria": "delete this sentence",
     "card.confirm_title": "Delete this sentence?",
@@ -105,7 +106,10 @@ window.CORNER_I18N = {
 
     "theme.auto": "auto",
     "theme.light": "light",
-    "theme.dark": "dark"
+    "theme.dark": "dark",
+
+    "share.saved": "Image saved.",
+    "share.error": "Could not make the image."
   },
 
   zh: {
@@ -132,6 +136,7 @@ window.CORNER_I18N = {
     "compose.error": "没发出去，再试一次？",
 
     "card.like": "喜欢",
+    "card.share_aria": "存成图片",
     "card.delete": "删除",
     "card.delete_aria": "删除这句话",
     "card.confirm_title": "删掉这一句？",
@@ -211,6 +216,9 @@ window.CORNER_I18N = {
 
     "theme.auto": "跟随系统",
     "theme.light": "浅色",
-    "theme.dark": "深色"
+    "theme.dark": "深色",
+
+    "share.saved": "图片已保存。",
+    "share.error": "图片没有生成出来。"
   }
 };
