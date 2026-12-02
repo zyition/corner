@@ -53,12 +53,13 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-{{/* Share: a preview, nothing else. The picture itself is drawn by share.js
-     onto a canvas and shown here scaled by CSS (no inline styles, CSP
-     style-src 'self'). The button row is gone on purpose: the preview is the
-     dialog — the picture leaves via the system share sheet elsewhere, and a
-     phone saves it by long-pressing the canvas. Esc, the corner X and a
-     backdrop click all close it. */}}
+{{/* Share: a preview first, actions second — the user should see what is
+     about to be sent. The picture itself is drawn by share.js onto a canvas
+     and shown here scaled by CSS (no inline styles, CSP style-src 'self').
+     The done button is gone on purpose: the corner X, Esc and a backdrop
+     click all close it — one less button in a row that must fit a 375px
+     screen without wrapping. The share button stays hidden until canShare
+     proves files are possible, so desktop never sees it. */}}
 <dialog id="share-dialog" class="share-dialog" aria-labelledby="share-title">
   <button class="share-close" id="share-close" type="button" aria-label="close" data-i18n-aria="share.close_aria">
     <svg class="ic" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>
@@ -66,6 +67,11 @@
   <h2 class="confirm-title" id="share-title" data-i18n="share.title">Share this note</h2>
   <p class="share-text" data-i18n="share.text">A picture of the note, ready to send.</p>
   <div class="share-preview"></div>
+  <div class="share-actions">
+    <button class="btn btn-primary" id="share-copy" type="button" autofocus data-i18n="share.copy">copy</button>
+    <button class="btn btn-primary" id="share-send" type="button" hidden data-i18n="share.send">share</button>
+    <button class="btn" id="share-link" type="button" data-i18n="share.link">copy link</button>
+  </div>
 </dialog>
 
 <script src="{{.Asset "app.js"}}" defer></script>

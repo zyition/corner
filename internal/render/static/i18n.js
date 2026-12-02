@@ -109,7 +109,12 @@ window.CORNER_I18N = {
 
     "share.title": "Share this note",
     "share.text": "A picture of the note, ready to send.",
+    "share.copy": "copy",
+    "share.send": "share",
+    "share.link": "copy link",
     "share.close_aria": "close",
+    "share.copied": "Picture copied.",
+    "share.linked": "Link copied.",
     "share.saved": "Image saved.",
     "share.error": "Could not make the image."
   },
@@ -221,7 +226,12 @@ window.CORNER_I18N = {
 
     "share.title": "分享这一句",
     "share.text": "这便笺做成了图片，可以直接发出去。",
+    "share.copy": "复制图片",
+    "share.send": "分享图片",
+    "share.link": "复制链接",
     "share.close_aria": "关闭",
+    "share.copied": "图片已复制。",
+    "share.linked": "链接已复制。",
     "share.saved": "图片已保存。",
     "share.error": "图片没有生成出来。"
   }

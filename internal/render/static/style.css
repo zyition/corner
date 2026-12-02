@@ -168,7 +168,7 @@ a { color: inherit; text-decoration-color: var(--rule); text-underline-offset: 3
 /* Touch: buttons and other controls never trigger text selection, and press
    feedback is a slight fade (:active) instead of the browser's tap flash. */
 button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
-.confirm-actions {
+.share-actions, .confirm-actions {
   user-select: none;
   -webkit-user-select: none;
 }
@@ -868,6 +868,20 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
   border-radius: 2px;
   box-shadow: var(--note-shadow);
 }
+/* One row, three buttons, no done button (the corner X closes). Buttons grow
+   to share the row evenly but never shrink below their label, so nothing is
+   ever clipped; on a 375px screen the short labels keep all three on one
+   line, and below that flex-wrap degrades gracefully instead of overflowing. */
+.share-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.share-actions .btn, .share-actions .btn-primary {
+  flex: 1 1 auto;
+  min-width: max-content;
+  white-space: nowrap;
+}
+
+/* Offscreen textarea for share.js's execCommand copy fallback: CSP forbids
+   inline styles, so it positions itself with this class. */
+.scratch { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; }
 
 .toast {
   position: fixed;
