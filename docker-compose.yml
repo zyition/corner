@@ -1,0 +1,45 @@
+# corner — one service. TLS, domains and logging live in the upstream gateway
+# (nginx), which proxies to 127.0.0.1:8080 on this host. See DEPLOY.md.
+#
+#   cp .env.example .env   # then fill in the three required values
+#   docker compose up -d --build
+
+services:
+  corner:
+    build: .
+    image: corner:local
+    container_name: corner
+    restart: unless-stopped
+
+    environment:
+      ADDR: ":8080"
+      DB_PATH: /data/corner.db
+      BASE_URL: ${BASE_URL:?set in .env}
+      HASHIDS_SALT: ${HASHIDS_SALT:?set in .env}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      DISPLAY_TZ: ${DISPLAY_TZ:-Asia/Shanghai}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      GEOIP: "off"
+      # Keep the Go heap well inside the container budget (see mem_limit).
+      GOMEMLIMIT: 192MiB
+      GOGC: "50"
+
+    # Bind to loopback only: the gateway on the same host forwards traffic.
+    # Never publish this on 0.0.0.0 — the app has no auth on public reads.
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    volumes:
+      - corner-data:/data
+
+    # 1 GB host: 256 MiB hard ceiling for the container, 192 MiB soft limit for
+    # the Go runtime (GOMEMLIMIT above). Steady state is far below this.
+    mem_limit: 256m
+    memswap_limit: 256m
+
+    # No HEALTHCHECK directive: the runtime image (distroless) has no shell.
+    # Probe it from the host instead — `curl -fsS http://127.0.0.1:8080/healthz`
+    # — or let the gateway's own upstream health check do it. See DEPLOY.md.
+
+volumes:
+  corner-data:
