@@ -20,8 +20,8 @@
         s=s.replace("%d",n);
       }
       if(el.hasAttribute("data-i18n-aria"))el.setAttribute("aria-label",s);
-      else if(el.hasAttribute("data-i18n-ph"))el.setAttribute("placeholder",s);
-      else el.textContent=s;
+      if(el.hasAttribute("data-i18n-ph")){el.setAttribute("placeholder",s);el.setAttribute("aria-label",s);}
+      else if(!el.hasAttribute("data-i18n-aria"))el.textContent=s;
     }
     document.documentElement.lang=lang;
     window.CORNER_LANG=lang;
