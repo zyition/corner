@@ -21,16 +21,21 @@
   <symbol id="i-x" viewBox="0 0 16 16">
     <path d="M4 4l8 8M12 4l-8 8"/>
   </symbol>
+  <symbol id="i-trash" viewBox="0 0 16 16">
+    <path d="M3 4.5h10M6 4.5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M4.5 4.5l.7 8.5a1.5 1.5 0 0 0 1.5 1.4h2.6a1.5 1.5 0 0 0 1.5-1.4l.7-8.5"/>
+  </symbol>
   <symbol id="i-chev" viewBox="0 0 16 16">
     <path d="M6 3.5 10.5 8 6 12.5"/>
   </symbol>
 </svg>
 
 {{/* Controls that only exist once the client knows it owns something. Kept as
-     a <template> so no markup can ever show up before JS has decided. */}}
+     a <template> so no markup can ever show up before JS has decided. The
+     delete control is an icon (same 12-14px glyph family as like/share),
+     same hot-zone pattern, and its name lives in aria-label only. */}}
 <template id="tpl-del">
   <button class="del" type="button" aria-label="delete" data-i18n-aria="card.delete_aria">
-    <span data-i18n="card.delete">delete</span>
+    <svg class="ic" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg>
   </button>
 </template>
 

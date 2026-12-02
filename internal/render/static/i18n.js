@@ -26,7 +26,6 @@ window.CORNER_I18N = {
 
     "card.like": "like",
     "card.share_aria": "share this note",
-    "card.delete": "delete",
     "card.delete_aria": "delete this sentence",
     "card.confirm_title": "Delete this sentence?",
     "card.confirm_text": "It will not come back.",
@@ -143,7 +142,6 @@ window.CORNER_I18N = {
 
     "card.like": "喜欢",
     "card.share_aria": "分享这一句",
-    "card.delete": "删除",
     "card.delete_aria": "删除这句话",
     "card.confirm_title": "删掉这一句？",
     "card.confirm_text": "删了就找不回来了。",

@@ -694,7 +694,9 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
 .like[aria-pressed="true"] .heart { fill: currentColor; scale: 1.1; }
 .like .n { font-variant-numeric: tabular-nums; }
 
-.share .ic {
+/* Same glyph spec for the two icon-only footer buttons (like's heart is its
+   own rule below): 14px stroke icons in the currentColor. */
+.share .ic, .del .ic {
   width: 12px;
   height: 12px;
   fill: none;
@@ -705,7 +707,6 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
 }
 
 .note .when { margin-left: auto; }
-.note .del { font-size: 16px; line-height: 16px; padding: 4px 8px; }
 
 .note:active {
   translate: 0 1px;

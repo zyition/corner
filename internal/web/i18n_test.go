@@ -49,7 +49,7 @@ func TestI18nKeyParity(t *testing.T) {
 	for _, k := range []string{"compose.rejected", "compose.too_long", "compose.error", "feedback.error", "compose.sending",
 		"time.today", "time.yesterday", "time.days_ago",
 		"error.not_yours", "error.gone", "error.server", "error.network",
-		"card.delete", "card.delete_aria"} {
+		"card.delete_aria"} {
 		if !en[k] || !zh[k] {
 			t.Errorf("JS key %q missing from a dictionary", k)
 		}

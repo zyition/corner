@@ -160,12 +160,7 @@
     if (!tpl) return null;
     var node = tpl.content.firstElementChild.cloneNode(true);
     node.setAttribute("data-hashid", hashid);
-    node.setAttribute("aria-label", t("card.delete_aria", "delete"));
-    var label = node.querySelector("span");
-    if (label) {
-      label.setAttribute("data-i18n", "card.delete");
-      label.textContent = t("card.delete", "delete");
-    }
+    node.setAttribute("aria-label", t("card.delete_aria", "delete this sentence"));
     return node;
   }
 
@@ -193,7 +188,9 @@
         var foot = $(".note-foot", note);
         if (foot) {
           var fresh = deleteButton(hashid);
-          if (fresh) foot.appendChild(fresh);
+          // After the share glyph, before the coarse time — the meta row reads
+          // like → share → delete, then the timestamp takes the slack.
+          if (fresh) foot.insertBefore(fresh, $(".when", note));
         }
       }
     } else if (del) {
@@ -532,9 +529,7 @@
       paintNote(note);
       var del = $(".del", note);
       if (!del) return;
-      del.setAttribute("aria-label", t("card.delete_aria", "delete"));
-      var label = $("span", del);
-      if (label) label.textContent = t("card.delete", "delete");
+      del.setAttribute("aria-label", t("card.delete_aria", "delete this sentence"));
     });
     paintThemeButton(currentTheme());
     paintLangButton(window.CORNER_LANG || "en");
