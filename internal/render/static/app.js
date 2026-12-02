@@ -505,13 +505,18 @@
     initComposer();
     initFeedback();
 
-    $$(".wall").forEach(function (wall) {
-      wall.addEventListener("click", function (ev) {
-        var like = ev.target.closest(".like");
-        if (like) { toggleLike(like); return; }
-        var del = ev.target.closest(".del");
-        if (del) { removeCard(del); }
-      });
+    // Like/delete ride one document-level delegation. It used to bind to the
+    // .wall container only — which is why likes worked on home and /history
+    // but were dead on /p/{hashid}: the permalink renders its single card
+    // inside .single, so the button existed and yet no listener ever fired.
+    // document level covers every page that can show a note.
+    document.addEventListener("click", function (ev) {
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      var like = t.closest(".like");
+      if (like) { toggleLike(like); return; }
+      var del = t.closest(".del");
+      if (del) { removeCard(del); }
     });
 
     // The drop animation is once per session: remember that we have seen it.

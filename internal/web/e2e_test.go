@@ -137,3 +137,33 @@ func TestNoDeleteButtonOnPermalink(t *testing.T) {
 		t.Error("permalink markup contains a delete button")
 	}
 }
+
+// Regression guard for the permalink like bug: app.js used to delegate
+// like/delete clicks from the .wall container only, but /p/{hashid} renders
+// its single card inside .single — the like button was in the markup, with
+// the right data-hashid, yet no listener ever fired on that page. The fix
+// binds the delegation at document level; the structural contract it relies
+// on (a .like button carrying its own data-hashid, outside every <template>,
+// on every page that shows a note) is pinned here.
+func TestLikeButtonOnEveryNotePage(t *testing.T) {
+	s, _ := realServer(t)
+	var likeRE = regexp.MustCompile(`class="like" type="button" data-hashid="([A-Za-z0-9]+)"`)
+
+	for _, path := range []string{"/", "/history", "/p/" + s.ids.Encode(1)} {
+		page := templateBlockRE.ReplaceAllString(get(t, s, path, nil).Body.String(), "")
+		m := likeRE.FindStringSubmatch(page)
+		if m == nil {
+			t.Errorf("%s: like button with its own data-hashid missing", path)
+			continue
+		}
+		if path != "/" && m[1] != s.ids.Encode(1) {
+			t.Errorf("%s: like button data-hashid = %q, want %q", path, m[1], s.ids.Encode(1))
+		}
+		// The permalink must keep its card OUT of a .wall container: that
+		// mismatch is exactly what bit us once, and app.js no longer special-
+		// cases either container.
+		if path == "/p/"+s.ids.Encode(1) && strings.Contains(page, `class="wall"`) {
+			t.Error("permalink card must not be wrapped in .wall")
+		}
+	}
+}
