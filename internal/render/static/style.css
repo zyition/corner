@@ -374,8 +374,9 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
   font-size: 14px;
   line-height: 20px;
 }
-/* 208px basis: the longest placeholder ("leave a name? (optional)", 24 mono
-   chars ≈ 202px at 14px) stays visible in one row with counter + buttons.
+/* 208px basis: sized for the longest placeholder this field has carried
+   (24 mono chars ≈ 202px at 14px); the current one ("sign it, or don't",
+   ≈126px) fits with room to spare, and counter + buttons keep one row.
    Below 768 the composer is narrower than that row, so the nick gets its own
    full-width line instead of a truncated placeholder. */
 .composer-bar input[type="text"] { flex: 1 1 208px; min-width: 0; font-family: var(--mono); font-size: 14px; }
