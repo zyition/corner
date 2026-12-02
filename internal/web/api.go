@@ -104,7 +104,12 @@ type postResp struct {
 	// Class is the presentation class list for the new note. The client cannot
 	// derive it: that would mean reimplementing Mix64 and the bit layout in JS,
 	// and the two would drift. The server is the only source of note classes.
+	// The server is also the only source of the live count: the client must
+	// not guess it with a local +1, which would drift from the home page's
+	// tally (deleted rows excluded, same query as home.go).
 	Class string `json:"cls"`
+	// Count is COUNT(*) over live posts, taken after the insert.
+	Count int `json:"count"`
 }
 
 func (s *Server) apiPost(w http.ResponseWriter, r *http.Request) {
@@ -144,10 +149,21 @@ func (s *Server) apiPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// The count is read after the insert so the client can update the
+	// .tally without re-fetching the page. Same predicate as the home
+	// render (deleted = 0), so the two can never disagree by one.
+	count, err := s.store.CountLive(r.Context())
+	if err != nil {
+		s.log.Error("api: count posts", "err", err)
+		writeErr(w, http.StatusInternalServerError, codeBadJSON)
+		return
+	}
+
 	writeJSON(w, http.StatusCreated, postResp{
 		OK:     true,
 		HashID: s.ids.Encode(id),
 		Class:  feed.ClassFor(id, 0),
+		Count:  count,
 	})
 }
 

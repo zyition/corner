@@ -368,6 +368,17 @@
           wall.insertBefore(note, wall.firstChild);
           paintNote(note);
 
+          // The live count comes from the server (postResp.count), never a
+          // local +1: deleted rows must stay excluded, exactly like the
+          // home render. Re-apply i18n so home.count re-renders with the
+          // new n and the English singular survives the swap.
+          var tally = $(".tally");
+          if (tally && typeof out.count === "number") {
+            tally.setAttribute("data-i18n-n", out.count);
+            tally.textContent = out.count + " sentences on the wall";
+            if (typeof window.CORNER_APPLY === "function") window.CORNER_APPLY();
+          }
+
           form.reset();
           count();
           setOpen(false);

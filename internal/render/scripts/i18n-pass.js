@@ -14,7 +14,11 @@
       var s=d[key];
       if(typeof s!=="string")continue;
       var n=el.getAttribute("data-i18n-n");
-      if(n!==null)s=s.replace("%d",n);
+      if(n!==null){
+        var one=d[key+".one"];
+        if(n==="1"&&typeof one==="string")s=one;
+        s=s.replace("%d",n);
+      }
       if(el.hasAttribute("data-i18n-aria"))el.setAttribute("aria-label",s);
       else if(el.hasAttribute("data-i18n-ph"))el.setAttribute("placeholder",s);
       else el.textContent=s;

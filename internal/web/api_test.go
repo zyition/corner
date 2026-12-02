@@ -81,6 +81,14 @@ func (m *mutableStore) SoftDelete(ctx context.Context, postID int64, did string)
 		return store.ErrNotFound
 	}
 	m.deleted[postID] = did
+	// Mirror the real store: a soft-deleted row disappears from every
+	// live read, including CountLive.
+	for i, p := range m.fakeStore.posts {
+		if p.ID == postID {
+			m.fakeStore.posts = append(m.fakeStore.posts[:i], m.fakeStore.posts[i+1:]...)
+			break
+		}
+	}
 	return nil
 }
 
@@ -133,6 +141,11 @@ func TestAPIPost(t *testing.T) {
 	if out["ok"] != true || out["hashid"] == "" {
 		t.Fatalf("response = %v", out)
 	}
+	// The seed store starts with one post, so after the insert the live
+	// count must be 2 — the same number the home tally would render.
+	if out["count"] != float64(2) {
+		t.Errorf("count = %v, want 2", out["count"])
+	}
 	if len(st.inserted) != 1 {
 		t.Fatalf("inserted %d rows", len(st.inserted))
 	}
@@ -141,6 +154,33 @@ func TestAPIPost(t *testing.T) {
 	}
 	if cc := w.Header().Get("Cache-Control"); cc != "no-store" {
 		t.Errorf("Cache-Control = %q", cc)
+	}
+}
+
+func TestAPIPostCountMatchesLiveRows(t *testing.T) {
+	st := newMutable()
+	s := newWriteServer(t, st)
+
+	w := postJSON(t, s, "/api/post", `{"body":"x","did":"`+testDid+`"}`, nil)
+	if w.Code != http.StatusCreated {
+		t.Fatalf("status = %d body=%s", w.Code, w.Body.String())
+	}
+	if got := decodeBody(t, w)["count"]; got != float64(2) {
+		t.Errorf("first post: count = %v, want 2", got)
+	}
+
+	// The count must track the live table, so a soft delete drops it by
+	// one: exactly what the home tally would show afterwards.
+	st.owners[2] = testDid // the fake write path does not track owners itself
+	if err := st.SoftDelete(context.Background(), 2, testDid); err != nil {
+		t.Fatalf("SoftDelete: %v", err)
+	}
+	w = postJSON(t, s, "/api/post", `{"body":"y","did":"`+testDid+`"}`, nil)
+	if w.Code != http.StatusCreated {
+		t.Fatalf("status = %d body=%s", w.Code, w.Body.String())
+	}
+	if got := decodeBody(t, w)["count"]; got != float64(2) {
+		t.Errorf("after delete: count = %v, want 2", got)
 	}
 }
 
