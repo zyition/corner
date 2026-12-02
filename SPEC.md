@@ -2,7 +2,7 @@
 
 A tiny anonymous place to leave one small sentence. Public site, no accounts.
 
-Purpose: a real, indexable site on the domain (cover for a VPN endpoint). Must look alive and be searchable — no empty shell.
+Purpose: a real, indexable site on the domain. Must look alive and be searchable — no empty shell.
 
 Slogan (zh): **世界很吵，一句就好。**
 Slogan (en): **Say one small thing.**
