@@ -2,12 +2,16 @@
 # (nginx), which proxies to 127.0.0.1:8080 on this host. See DEPLOY.md.
 #
 #   cp .env.example .env   # then fill in the three required values
-#   docker compose up -d --build
+#   docker compose pull && docker compose up -d
 
 services:
   corner:
-    build: .
-    image: corner:local
+    # Pulled from GHCR by CI on every push to main (see .github/workflows/docker.yml).
+    # Local build instead: run
+    #   docker build -t ghcr.io/zyition/corner:latest .
+    # then `docker compose up -d` — the locally built tag satisfies this image name.
+    # (Or add `build: .` back next to `image:` and `up -d --build`.)
+    image: ghcr.io/zyition/corner:latest
     container_name: corner
     restart: unless-stopped
 

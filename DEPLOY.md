@@ -28,12 +28,26 @@ cp .env.example .env
 ## 2. 启动
 
 ```bash
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 curl -fsS http://127.0.0.1:8080/healthz      # → ok
 ```
 
+镜像从 GHCR 拉取：`ghcr.io/zyition/corner:latest`，由 CI 在每次 push 到 main 时
+自动构建推送（见 `.github/workflows/docker.yml`）。
+
+**首次发布后记得把镜像设为 public**：GitHub 仓库页 → Packages → `corner` →
+Package settings → 底部 Danger Zone → Change visibility → Public。新推送的
+package 默认 private，private 时 VPS 上要先 `docker login ghcr.io` 才能 pull；
+设为 public 后免 login 直接拉。同时打上 v* tag 的版本号镜像
+（如 `ghcr.io/zyition/corner:v1.0.0`）也在同一个 package 里。
+
 compose 已把端口绑定在 `127.0.0.1:8080`（只监听回环，不暴露公网）。要换宿主机端口，
 改 `docker-compose.yml` 里 `ports` 的左侧，例如 `"127.0.0.1:8090:8080"`。
+
+本地构建仍可用作备选：在仓库目录 `docker build -t ghcr.io/zyition/corner:latest .`
+后 `docker compose up -d`（compose 里的 `image` 名字即被本地镜像满足；细节见
+compose 文件顶部的注释）。
 
 ## 3. nginx 上游
 
@@ -95,11 +109,15 @@ docker run --rm -v corner_corner-data:/data -v "$PWD:/backup" \
 
 ```bash
 git pull
-docker compose up -d --build     # 重新构建镜像并滚动替换容器
+docker compose pull && docker compose up -d
 ```
 
-数据库 schema 迁移在启动时自动执行（版本化、幂等，记录在 `schema_migrations` 表），
-无需手工步骤。回滚 = checkout 上一个 tag 再 `up -d --build`（迁移只向前，不回退）。
+`pull` 拉到 CI 刚推的最新镜像，`up -d` 用新镜像滚动替换容器。数据库 schema 迁移在
+启动时自动执行（版本化、幂等，记录在 `schema_migrations` 表），无需手工步骤。
+
+回滚：把 `docker-compose.yml` 里 `image` 的 tag 换成上一个已知好的版本
+（`sha-<短hash>` 或 `v<版本号>`），再 `docker compose up -d`
+（迁移只向前，不回退）。
 
 ## 7. 常见问题
 
