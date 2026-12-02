@@ -26,6 +26,7 @@ type Store interface {
 	RecentPage(ctx context.Context, limit, offset int) ([]store.Post, error)
 	Search(ctx context.Context, pattern string, limit, offset int) ([]store.Post, error)
 	GetLive(ctx context.Context, id int64) (store.Post, error)
+	SitemapPosts(ctx context.Context) ([]store.Post, error)
 
 	InsertPost(ctx context.Context, body, nick, did, lang string, now int64) (int64, error)
 	Like(ctx context.Context, postID int64, did string, now int64) (int, error)
@@ -122,6 +123,7 @@ func (s *Server) routes() {
 	// Meta / machine endpoints.
 	s.handle("GET /healthz", cacheNoStore, http.HandlerFunc(s.healthz))
 	s.handle("GET /robots.txt", cacheDay, http.HandlerFunc(s.robots))
+	s.handle("GET /sitemap.xml", cacheHour, http.HandlerFunc(s.sitemap))
 	s.handle("GET /static/", cacheImmutable, http.StripPrefix("/static/", http.FileServerFS(staticFS())))
 
 	// Catch-all. More specific patterns registered above always win, so this

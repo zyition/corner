@@ -92,6 +92,13 @@ func (f *fakeStore) GetLive(ctx context.Context, id int64) (store.Post, error) {
 	return store.Post{}, store.ErrNotFound
 }
 
+func (f *fakeStore) SitemapPosts(ctx context.Context) ([]store.Post, error) {
+	if f.err != nil {
+		return nil, f.err
+	}
+	return f.posts, nil
+}
+
 // Write-side stubs: the read tests never touch them; mutableStore (api_test)
 // overrides them with real behaviour.
 func (f *fakeStore) InsertPost(ctx context.Context, body, nick, did, lang string, now int64) (int64, error) {

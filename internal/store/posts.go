@@ -133,3 +133,26 @@ func (s *Store) Search(ctx context.Context, pattern string, limit, offset int) (
 	defer rows.Close()
 	return scanPosts(rows)
 }
+
+// SitemapPosts returns the id and created_at of every live post, for the
+// sitemap's permalink list. A deleted post's permalink is a 404 and must
+// never appear, hence the same `deleted = 0` filter as every public query.
+func (s *Store) SitemapPosts(ctx context.Context) ([]Post, error) {
+	const q = `SELECT id, created_at FROM posts WHERE deleted = 0 ORDER BY id`
+
+	rows, err := s.db.QueryContext(ctx, q)
+	if err != nil {
+		return nil, fmt.Errorf("store: sitemap posts: %w", err)
+	}
+	defer rows.Close()
+
+	var posts []Post
+	for rows.Next() {
+		var p Post
+		if err := rows.Scan(&p.ID, &p.CreatedAt); err != nil {
+			return nil, fmt.Errorf("store: sitemap posts: %w", err)
+		}
+		posts = append(posts, p)
+	}
+	return posts, rows.Err()
+}
