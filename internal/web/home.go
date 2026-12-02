@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/zyition/corner/internal/feed"
+	"github.com/zyition/corner/internal/render"
 	"github.com/zyition/corner/internal/store"
 	"github.com/zyition/corner/internal/text"
 )
@@ -14,6 +15,12 @@ import (
 // The response is a pure function of (bucket, live row count): the ETag encodes
 // both, so a revalidation is free and a shared cache cannot serve two different
 // shelves under one key.
+//
+// Every HTML ETag also carries the build version (render.Version): after a
+// deploy, cached HTML must revalidate to a changed validator, never a 304. A
+// 304 would leave the browser on old HTML whose ?v= asset URLs point at files
+// the new binary serves with new bodies — old markup plus new JS/CSS is the
+// mixed-version state that breaks i18n and friends.
 func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" {
 		s.notFound(w, r)
@@ -40,7 +47,7 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 	data.Count = total
 	data.Cards = s.cards(posts, win.Start)
 
-	etag := fmt.Sprintf(`W/"h-%d-%d-%d"`, win.Bucket, win.Page, win.Total)
+	etag := fmt.Sprintf(`W/"h-%s-%d-%d-%d"`, render.Version(), win.Bucket, win.Page, win.Total)
 	s.renderHTML(w, r, "home", data, http.StatusOK, etag)
 }
 

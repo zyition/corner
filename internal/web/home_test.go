@@ -13,6 +13,7 @@ import (
 
 	"github.com/zyition/corner/internal/config"
 	"github.com/zyition/corner/internal/ids"
+	"github.com/zyition/corner/internal/render"
 	"github.com/zyition/corner/internal/store"
 )
 
@@ -248,6 +249,23 @@ func TestETagReturns304(t *testing.T) {
 	}
 	if cc := second.Header().Get("Cache-Control"); cc == "" {
 		t.Error("304 dropped Cache-Control")
+	}
+}
+
+// Every HTML ETag must embed the build version: after a deploy, a browser
+// holding the old HTML must get a changed validator from its revalidation, not
+// a 304 — otherwise it keeps old markup whose ?v= asset URLs no longer match
+// the bodies the new binary serves from /static/.
+func TestETagCarriesBuildVersion(t *testing.T) {
+	s := newTestServer(t, seededStore(3))
+	for _, path := range []string{"/", "/history", "/p/" + s.ids.Encode(1)} {
+		etag := get(t, s, path, nil).Header().Get("ETag")
+		if etag == "" {
+			t.Fatalf("%s: no ETag", path)
+		}
+		if !strings.Contains(etag, render.Version()) {
+			t.Errorf("%s: ETag %q does not contain build version %q", path, etag, render.Version())
+		}
 	}
 }
 

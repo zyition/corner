@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/zyition/corner/internal/feed"
+	"github.com/zyition/corner/internal/render"
 	"github.com/zyition/corner/internal/store"
 	"github.com/zyition/corner/internal/text"
 )
@@ -49,8 +50,11 @@ func (s *Server) history(w http.ResponseWriter, r *http.Request) {
 		Label:   fmt.Sprintf("p %d", page),
 	}
 
+	// Like every HTML ETag, this carries the build version: after a deploy the
+	// validator must change, or a 304 would pin old HTML against new static
+	// assets (see home).
 	s.renderHTML(w, r, "history", d, http.StatusOK,
-		fmt.Sprintf(`W/"l-%d-%d"`, page, offset+len(posts)))
+		fmt.Sprintf(`W/"l-%s-%d-%d"`, render.Version(), page, offset+len(posts)))
 }
 
 func historyURL(page int) string {
@@ -109,7 +113,7 @@ func (s *Server) permalink(w http.ResponseWriter, r *http.Request) {
 	d.Description = excerpt
 
 	s.renderHTML(w, r, "permalink", d, http.StatusOK,
-		fmt.Sprintf(`W/"p-%d-%d-%d"`, p.ID, p.Likes, p.CreatedAt))
+		fmt.Sprintf(`W/"p-%s-%d-%d-%d"`, render.Version(), p.ID, p.Likes, p.CreatedAt))
 }
 
 func (s *Server) privacy(w http.ResponseWriter, r *http.Request) {
