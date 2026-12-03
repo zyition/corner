@@ -5,6 +5,7 @@ window.CORNER_I18N = {
   en: {
     "nav.history": "everything",
     "nav.search": "search",
+    "nav.home": "back to the wall",
 
     "hero.eyebrow": "an anonymous wall",
     "home.slogan": "Say one small thing.",
@@ -121,6 +122,7 @@ window.CORNER_I18N = {
   zh: {
     "nav.history": "全部",
     "nav.search": "搜索",
+    "nav.home": "回到墙上",
 
     "hero.eyebrow": "一面匿名的墙",
     "home.slogan": "世界很吵，一句就好。",

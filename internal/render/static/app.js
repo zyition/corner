@@ -448,7 +448,14 @@
     return (attr === "light" || attr === "dark") ? attr : "auto";
   }
 
-  var THEME_GLYPH = { auto: "◐", light: "☀", dark: "☾" };
+  // Three 16px stroke icons, swapped by innerHTML on theme change — the old
+  // Unicode glyphs (◐ ☀ ☾) rendered at 10x22px with platform-dependent width,
+  // visibly smaller than the 16px SVG icons next to them.
+  var THEME_GLYPH = {
+    auto: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 2.4a5.6 5.6 0 0 1 0 11.2z" fill="currentColor"/></svg>',
+    light: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>',
+    dark: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.8 5.8 0 0 1 6.4 2.6a5.8 5.8 0 1 0 7 7z"/></svg>'
+  };
 
   function paintThemeButton(state) {
     var label = document.getElementById("theme-label");
@@ -458,9 +465,12 @@
       label.setAttribute("data-i18n", "theme." + state);
       label.textContent = t("theme." + state, state);
     }
-    if (glyph) glyph.textContent = THEME_GLYPH[state] || THEME_GLYPH.auto;
+    if (glyph) glyph.innerHTML = THEME_GLYPH[state] || THEME_GLYPH.auto;
     if (btn) {
-      btn.setAttribute("aria-pressed", state === "auto" ? "false" : "true");
+      // No aria-label, no aria-pressed: the sr-only #theme-label text is the
+      // single accessible name (跟随系统/浅色/深色) and this is a three-state
+      // cycle, not a switch — aria-pressed previously reported pressed=true
+      // for both light and dark, which was wrong semantics.
       btn.title = t("theme." + state, state);
     }
   }

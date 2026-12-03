@@ -9,14 +9,17 @@
     </nav>
 
     <div class="head-toggles">
+      <a class="toggle head-home" href="/">
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.6 7.2 8 2.7l5.4 4.5v5.6a1 1 0 0 1-1 1H3.6a1 1 0 0 1-1-1z"/></svg>
+        <span class="sr-only" data-i18n="nav.home">back to the wall</span>
+      </a>
+      <button class="toggle" id="theme-toggle" type="button">
+        <span class="glyph" id="theme-glyph" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 2.4a5.6 5.6 0 0 1 0 11.2z" fill="currentColor"/></svg></span>
+        <span class="sr-only" id="theme-label" data-i18n="theme.auto">auto</span>
+      </button>
       <button class="toggle" id="lang-toggle" type="button"
               data-i18n-aria="footer.lang_aria" aria-label="change language">
         <span id="lang-label">中文</span>
-      </button>
-      <button class="toggle" id="theme-toggle" type="button" aria-pressed="false"
-              data-i18n-aria="footer.theme_aria" aria-label="change theme">
-        <span class="glyph" id="theme-glyph" aria-hidden="true">◐</span>
-        <span class="sr-only" id="theme-label" data-i18n="theme.auto">auto</span>
       </button>
     </div>
   </div>
