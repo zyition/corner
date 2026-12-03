@@ -3,8 +3,8 @@
    degrades to correct English rather than to blank text. */
 window.CORNER_I18N = {
   en: {
-    "nav.history": "all",
-    "nav.search": "find",
+    "nav.history": "murmurs",
+    "nav.search": "seek",
     "nav.home": "back to the wall",
 
     "hero.eyebrow": "an anonymous wall",
