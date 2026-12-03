@@ -4,7 +4,7 @@
 window.CORNER_I18N = {
   en: {
     "nav.history": "murmurs",
-    "nav.search": "seek",
+    "nav.search": "search",
     "nav.home": "back to the wall",
 
     "hero.eyebrow": "an anonymous wall",
@@ -93,7 +93,7 @@ window.CORNER_I18N = {
 
     "footer.links.title": "somewhere",
     "footer.links.history": "murmurs",
-    "footer.links.search": "seek",
+    "footer.links.search": "search",
     "footer.links.feedback": "write to me",
     "footer.links.privacy": "privacy",
     "footer.display.title": "display",
