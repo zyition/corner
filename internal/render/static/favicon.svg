@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="corner">
   <rect width="32" height="32" rx="7" fill="#16161A"/>
   <g transform="translate(5.2,5.2) scale(1.35)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M4.2 12.2H11.2M4.2 12.2V4.2" stroke="#FAFAF7" stroke-width="3.2"/>
-    <circle cx="8.6" cy="8.6" r="2.0" fill="#B4502F"/>
+    <path d="M4.2 12.2H11.2M4.2 12.2V4.2" stroke="#E9A277" stroke-width="3.2"/>
   </g>
 </svg>

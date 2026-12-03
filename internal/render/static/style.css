@@ -201,7 +201,7 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
   text-decoration: none;
 }
 
-.wordmark .mark { flex: none; }
+.wordmark .mark { flex: none; color: var(--accent); }
 .wordmark .mark-text { margin: 0; }
 
 .head-right { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; justify-content: flex-end; }
