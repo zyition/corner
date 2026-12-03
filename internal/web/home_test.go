@@ -13,7 +13,6 @@ import (
 
 	"github.com/zyition/corner/internal/config"
 	"github.com/zyition/corner/internal/ids"
-	"github.com/zyition/corner/internal/render"
 	"github.com/zyition/corner/internal/store"
 )
 
@@ -236,6 +235,9 @@ func TestETagReturns304(t *testing.T) {
 	if etag == "" {
 		t.Fatal("first response has no ETag")
 	}
+	if len(etag) != 10 || etag[0] != '"' || etag[9] != '"' {
+		t.Fatalf("ETag %q is not the strong 8-hex body-hash form", etag)
+	}
 
 	second := get(t, s, "/", map[string]string{"If-None-Match": etag})
 	if second.Code != http.StatusNotModified {
@@ -252,20 +254,64 @@ func TestETagReturns304(t *testing.T) {
 	}
 }
 
-// Every HTML ETag must embed the build version: after a deploy, a browser
-// holding the old HTML must get a changed validator from its revalidation, not
-// a 304 — otherwise it keeps old markup whose ?v= asset URLs no longer match
-// the bodies the new binary serves from /static/.
-func TestETagCarriesBuildVersion(t *testing.T) {
-	s := newTestServer(t, seededStore(3))
-	for _, path := range []string{"/", "/history", "/p/" + s.ids.Encode(1)} {
-		etag := get(t, s, path, nil).Header().Get("ETag")
-		if etag == "" {
-			t.Fatalf("%s: no ETag", path)
-		}
-		if !strings.Contains(etag, render.Version()) {
-			t.Errorf("%s: ETag %q does not contain build version %q", path, etag, render.Version())
-		}
+// The core regression: a cached page must never survive a write. The old ETag
+// was computed from hand-picked render inputs, and the new-post case slipped
+// out of the formula — a revalidation answered 304 and the browser stayed on a
+// page without the new post, no matter how often it reloaded. With a body-hash
+// ETag this failure is structural: any byte that changes changes the validator.
+func TestNewPostInvalidatesCachedPage(t *testing.T) {
+	st := newMutable()
+	s := newWriteServer(t, st)
+
+	first := get(t, s, "/", nil)
+	etag := first.Header().Get("ETag")
+	if etag == "" {
+		t.Fatal("home has no ETag")
+	}
+
+	w := postJSON(t, s, "/api/post",
+		`{"body":"brand new sentence","did":"`+testDid+`"}`, nil)
+	if w.Code != http.StatusCreated {
+		t.Fatalf("post status = %d body=%s", w.Code, w.Body.String())
+	}
+
+	// Same URL, stale validator: must be a full 200 carrying the new post.
+	re := get(t, s, "/", map[string]string{"If-None-Match": etag})
+	if re.Code != http.StatusOK {
+		t.Fatalf("revalidation with stale ETag = %d, want 200", re.Code)
+	}
+	if !strings.Contains(re.Body.String(), "brand new sentence") {
+		t.Error("revalidated home does not contain the new post")
+	}
+}
+
+// Same contract for history, in its most exposed form: a full page. The stale
+// ETag formula was (version, page, page length) and a full page has constant
+// length, so a new post left the validator untouched — 30 cached bytes that
+// could never see post 31.
+func TestNewPostInvalidatesCachedHistory(t *testing.T) {
+	// perPage+1 posts: page 1 is full and overflows to page 2.
+	st := &mutableStore{fakeStore: *seededStore(perPage + 1)}
+	s := newWriteServer(t, st)
+
+	first := get(t, s, "/history", nil)
+	etag := first.Header().Get("ETag")
+	if etag == "" {
+		t.Fatal("history has no ETag")
+	}
+
+	w := postJSON(t, s, "/api/post",
+		`{"body":"brand new sentence","did":"`+testDid+`"}`, nil)
+	if w.Code != http.StatusCreated {
+		t.Fatalf("post status = %d body=%s", w.Code, w.Body.String())
+	}
+
+	re := get(t, s, "/history", map[string]string{"If-None-Match": etag})
+	if re.Code != http.StatusOK {
+		t.Fatalf("revalidation with stale ETag = %d, want 200", re.Code)
+	}
+	if !strings.Contains(re.Body.String(), "brand new sentence") {
+		t.Error("revalidated history does not contain the new post")
 	}
 }
 
@@ -357,16 +403,21 @@ func TestLikeCountAlwaysRendered(t *testing.T) {
 }
 
 func TestETagMatches(t *testing.T) {
+	// Strong comparison (RFC 9110 §8.8.3.2): the site only emits strong body
+	// hashes, so a weak form from the client never matches.
 	cases := []struct {
 		header, etag string
 		want         bool
 	}{
-		{"", `W/"h-1-0-5"`, false},
-		{`W/"h-1-0-5"`, `W/"h-1-0-5"`, true},
-		{`"h-1-0-5"`, `W/"h-1-0-5"`, true},
-		{`*`, `W/"h-1-0-5"`, true},
-		{`"nope", W/"h-1-0-5"`, `W/"h-1-0-5"`, true},
-		{`"h-1-0-6"`, `W/"h-1-0-5"`, false},
+		{"", `"deadbeef"`, false},
+		{`"deadbeef"`, `"deadbeef"`, true},
+		{`  "deadbeef"  `, `"deadbeef"`, true},
+		{`*`, `"deadbeef"`, true},
+		{`"aaaa1111", "deadbeef"`, `"deadbeef"`, true},
+		{`W/"deadbeef"`, `"deadbeef"`, false},
+		{`"deadbeef"`, `W/"deadbeef"`, false},
+		{"deadbeef", `"deadbeef"`, false},
+		{`"aaaa1111"`, `"deadbeef"`, false},
 	}
 	for _, c := range cases {
 		if got := etagMatches(c.header, c.etag); got != c.want {

@@ -106,21 +106,26 @@ func (v *views) render(buf *bytes.Buffer, page string, data PageData) error {
 // renderHTML renders into a buffer and only then writes headers and body, so a
 // template error cannot produce a half-written 200 (DESIGN §4.3).
 //
-// etag is derived from the inputs that shape the page, never from the body:
-// a revalidation must cost no render and no query (DESIGN §12.2).
-func (s *Server) renderHTML(w http.ResponseWriter, r *http.Request, page string, data PageData, status int, etag string) {
-	if etag != "" {
-		w.Header().Set("ETag", etag)
-		if etagMatches(r.Header.Get("If-None-Match"), etag) {
-			w.WriteHeader(http.StatusNotModified)
-			return
-		}
-	}
-
+// The ETag is the SHA-256 of the rendered body (strong validator): a cached
+// page revalidates to 304 only when its bytes are exactly the bytes the server
+// would send now. Correctness is structural — no render-shaping input can
+// fall out of a hand-maintained formula — at the cost of one render per
+// revalidation (~1ms here, negligible at this traffic; DESIGN §12.2).
+func (s *Server) renderHTML(w http.ResponseWriter, r *http.Request, page string, data PageData, status int) {
 	var buf bytes.Buffer
 	if err := s.views.render(&buf, page, data); err != nil {
 		s.log.Error("render failed", "page", page, "err", err)
 		plainText(w, http.StatusInternalServerError, "500 internal error\n")
+		return
+	}
+
+	etag := `"` + render.Hash(buf.Bytes())[:8] + `"`
+	w.Header().Set("ETag", etag)
+	if etagMatches(r.Header.Get("If-None-Match"), etag) {
+		// Cache-Control was set by the route middleware before this handler
+		// ran and stays on the 304: the browser must revalidate again next
+		// time rather than trust the stored response for a freshness window.
+		w.WriteHeader(http.StatusNotModified)
 		return
 	}
 
@@ -129,18 +134,16 @@ func (s *Server) renderHTML(w http.ResponseWriter, r *http.Request, page string,
 	_, _ = buf.WriteTo(w)
 }
 
-// etagMatches implements the weak comparison of RFC 9110 for If-None-Match,
-// which is all a single-validator site needs.
+// etagMatches reports whether If-None-Match selects etag, per RFC 9110
+// §8.8.3.1: comma-separated entity tags or "*", strong comparison only —
+// every ETag this site emits is a body hash, so there is no weak form to
+// compare against.
 func etagMatches(header, etag string) bool {
 	if header == "" {
 		return false
 	}
-	if strings.TrimSpace(header) == "*" {
-		return true
-	}
-	want := strings.TrimPrefix(etag, "W/")
 	for _, part := range strings.Split(header, ",") {
-		if strings.TrimPrefix(strings.TrimSpace(part), "W/") == want {
+		if t := strings.TrimSpace(part); t == "*" || t == etag {
 			return true
 		}
 	}

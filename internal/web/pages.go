@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/zyition/corner/internal/feed"
-	"github.com/zyition/corner/internal/render"
 	"github.com/zyition/corner/internal/store"
 	"github.com/zyition/corner/internal/text"
 )
@@ -50,11 +49,7 @@ func (s *Server) history(w http.ResponseWriter, r *http.Request) {
 		Label:   fmt.Sprintf("p %d", page),
 	}
 
-	// Like every HTML ETag, this carries the build version: after a deploy the
-	// validator must change, or a 304 would pin old HTML against new static
-	// assets (see home).
-	s.renderHTML(w, r, "history", d, http.StatusOK,
-		fmt.Sprintf(`W/"l-%s-%d-%d"`, render.Version(), page, offset+len(posts)))
+	s.renderHTML(w, r, "history", d, http.StatusOK)
 }
 
 func historyURL(page int) string {
@@ -83,7 +78,7 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Search responses are keyed by ?q= in the cache and must not be indexed.
-	s.renderHTML(w, r, "search", d, http.StatusOK, "")
+	s.renderHTML(w, r, "search", d, http.StatusOK)
 }
 
 func (s *Server) permalink(w http.ResponseWriter, r *http.Request) {
@@ -112,18 +107,17 @@ func (s *Server) permalink(w http.ResponseWriter, r *http.Request) {
 	d.Title = "corner — " + text.Truncate(singleLine(p.Body), 60)
 	d.Description = excerpt
 
-	s.renderHTML(w, r, "permalink", d, http.StatusOK,
-		fmt.Sprintf(`W/"p-%s-%d-%d-%d"`, render.Version(), p.ID, p.Likes, p.CreatedAt))
+	s.renderHTML(w, r, "permalink", d, http.StatusOK)
 }
 
 func (s *Server) privacy(w http.ResponseWriter, r *http.Request) {
-	s.renderHTML(w, r, "privacy", s.page(r, "privacy"), http.StatusOK, "")
+	s.renderHTML(w, r, "privacy", s.page(r, "privacy"), http.StatusOK)
 }
 
 func (s *Server) feedbackForm(w http.ResponseWriter, r *http.Request) {
 	// A form page is per-visitor state at best; never let a proxy keep it.
 	w.Header().Set("Cache-Control", string(cacheNoStore))
-	s.renderHTML(w, r, "feedback", s.page(r, "feedback"), http.StatusOK, "")
+	s.renderHTML(w, r, "feedback", s.page(r, "feedback"), http.StatusOK)
 }
 
 // singleLine flattens a body for <title>/OG, where a newline would break the

@@ -37,7 +37,7 @@ func noStoreForErrors(w http.ResponseWriter) {
 func (s *Server) notFound(w http.ResponseWriter, r *http.Request) {
 	noStoreForErrors(w)
 	d := s.page(r, "notfound")
-	s.renderHTML(w, r, "notfound", d, http.StatusNotFound, "")
+	s.renderHTML(w, r, "notfound", d, http.StatusNotFound)
 }
 
 // serverError logs the cause and renders the 500 page.
@@ -45,5 +45,5 @@ func (s *Server) serverError(w http.ResponseWriter, r *http.Request, what string
 	s.log.Error("handler failed", "what", what, "err", err)
 	noStoreForErrors(w)
 	d := s.page(r, "error")
-	s.renderHTML(w, r, "error", d, http.StatusInternalServerError, "")
+	s.renderHTML(w, r, "error", d, http.StatusInternalServerError)
 }

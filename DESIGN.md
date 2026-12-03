@@ -858,8 +858,7 @@ longer decide who is seen. Revisit once real volume replaces the seed data.
 
 ### 7.6 Cache interaction
 
-`ETag: W/"h-<bucket>-<page>-<total>"`. Cheap, no body hashing, and it
-distinguishes exactly the inputs that can change the bytes. `Cache-Control:
+Strong ETag over the rendered body (§12.2). `Cache-Control:
 no-cache` — the browser must revalidate before every use; when the bucket has
 not rolled over the ETag answers with a bodyless 304.
 
@@ -1335,10 +1334,10 @@ look like a control.
 
 | route | `Cache-Control` | validator | notes |
 |---|---|---|---|
-| `GET /` | `no-cache` | `ETag: W/"h-b-p-t"` | deterministic per bucket (§7); revalidate → 304 |
-| `GET /history` | `no-cache` | `ETag: W/"l-p-t"` | `?page=` is part of the cache key (`$args`) |
-| `GET /search` | `no-cache` | `ETag` | + `X-Robots-Tag: noindex` |
-| `GET /p/{hashid}` | `no-cache` | `ETag: W/"p-..."` | 404 branch is `no-store` |
+| `GET /` | `no-cache` | strong `ETag: "<body hash>"` | body-hash ETag (§12.2); revalidate → 304 |
+| `GET /history` | `no-cache` | strong `ETag: "<body hash>"` | `?page=` is part of the cache key (`$args`) |
+| `GET /search` | `no-cache` | strong `ETag: "<body hash>"` | + `X-Robots-Tag: noindex` |
+| `GET /p/{hashid}` | `no-cache` | strong `ETag: "<body hash>"` | 404 branch is `no-store` |
 | `GET /sitemap.xml` | `public, max-age=3600` | — | regenerated from live rows |
 | `GET /robots.txt` | `public, max-age=86400` | — | static string |
 | `GET /static/*` | `public, max-age=31536000, immutable` | — | URL is `?v=<sha8>` |
@@ -1348,13 +1347,15 @@ look like a control.
 | admin | `no-store` | — | — |
 
 HTML routes are `no-cache` on purpose: the browser may keep the bytes but must
-revalidate before every use, and the weak ETag turns an unchanged page into a
-bodyless 304. The payoff is deploy-time freshness — a new build changes the
-asset URLs (`?v=<sha8>`) in the HTML, and the next navigation picks them up
-with no cache-clearing on anyone's side. The cost is one conditional request
-per HTML navigation, which this traffic can afford. Content-hashed `/static/*`
-stays `immutable` for a year: its freshness is carried entirely by the HTML
-that references it.
+revalidate before every use, and the body-hash ETag turns an unchanged page into
+a bodyless 304. Every HTML validator is the SHA-256 of the rendered body —
+correctness is structural: nothing that shapes the render can be forgotten from
+a formula, because there is no formula. The payoff is the same as before — new
+builds change the asset URLs (`?v=<sha8>`) in the HTML, and the next navigation
+picks them up with no cache-clearing on anyone's side. The cost is one render
+per revalidation (~1ms here, negligible at this traffic). Content-hashed
+`/static/*` stays `immutable` for a year: its freshness is carried entirely by
+the HTML that references it.
 
 **No `Vary` header anywhere.** The bytes do not depend on any request header:
 language is resolved in the browser (§9), the theme in the browser (§10), and
@@ -1364,9 +1365,18 @@ key stays `$uri$args` and there is no per-cookie dimension to get wrong.
 ### 12.2 Conditional requests
 
 `If-None-Match` matching the computed ETag ⇒ `304` with no body (headers only,
-still including `Cache-Control`). This is the reason the ETag is computed from
-*inputs* rather than body bytes: no rendering, no DB query, no allocation to
-answer a revalidation.
+still including `Cache-Control`). The ETag is the SHA-256 of the rendered body
+(truncated to 8 hex chars), compared strongly (RFC 9110 §8.8.3.2): a cached
+page revalidates to 304 only when its bytes are exactly the bytes the server
+would send now.
+
+An earlier design computed the ETag from hand-picked render inputs
+(bucket, page, row count) so a revalidation cost no render. That is a trap:
+any render-shaping variable left out of the formula silently desynchronizes —
+a new post leaving the history validator untouched pinned a full page of old
+HTML behind a permanent 304. Hashing the body instead makes that class of bug
+structurally impossible; the price is one render per revalidation, which this
+site's traffic makes a rounding error.
 
 ### 12.3 nginx
 
