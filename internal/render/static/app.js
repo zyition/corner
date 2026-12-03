@@ -354,6 +354,10 @@
     if (body) body.addEventListener("input", count);
     count();
 
+    // Remembered signature: prefill from the last submission.
+    var savedNick = store("corner.nick");
+    if (nick && savedNick) nick.value = savedNick;
+
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       var value = body ? body.value.trim() : "";
@@ -361,6 +365,13 @@
 
       if (errBox) errBox.textContent = "";
       busy(submit, true);
+
+      // Record the signature at submit time, before the request goes out:
+      // body failures (too long / banned word) are the common case and the
+      // nick was already typed, so it must survive regardless of the outcome.
+      // Empty means "don't sign me" — forget the memory entirely.
+      var nickValue = nick ? nick.value.trim() : "";
+      store("corner.nick", nickValue || null);
 
       api("/api/post", {
         body: value,
@@ -380,6 +391,7 @@
           paintNote(note);
 
           form.reset();
+          if (nick && nickValue) nick.value = nickValue;
           count();
           setOpen(false);
           note.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
