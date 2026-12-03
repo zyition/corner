@@ -204,11 +204,11 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
 .wordmark .mark { flex: none; color: var(--accent); }
 .wordmark .mark-text { margin: 0; }
 
-.head-right { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; justify-content: flex-end; }
+.head-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
 
 .head-nav {
   display: flex;
-  gap: 16px;
+  gap: 28px;
   font-family: var(--mono);
   font-size: 14px;
   line-height: 20px;
@@ -216,14 +216,16 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
 .head-nav a { color: var(--ink-2); text-decoration: none; }
 .head-nav a[aria-current="page"] { color: var(--ink); }
 
-/* gap is 0 on purpose: each toggle is a fixed 44x44 box around a 16px icon
-   (14px padding per side), so adjacent boxes already leave 28px between icon
-   edges — matching the old visual spacing. Adding the old 8px gap would grow
-   that to 39px and look scattered. */
+/* gap is 0 on purpose: each toggle carries 14px horizontal padding, so
+   adjacent boxes already leave 28px between content edges. Width is auto
+   (padding 12px 14px), not a fixed 44px: with a fixed width the side
+   whitespace shrank as the label grew — the zh "中文" box left 27.6px
+   beside it while en "EN" left 22px, so spacing depended on text width.
+   With auto width + padding the spacing is identical in both languages. */
 .head-toggles { display: flex; align-items: center; gap: 0; }
 
-/* Uniform 44x44 touch target (WCAG 2.5.8): the old 8px padding yielded
-   hit areas of 35x38 / 28x38 depending on content. */
+/* 44px tall, auto width (44–58px wide) touch target (WCAG 2.5.8): the
+   12px/14px padding keeps the hit area at or above 44x44 in both axes. */
 .toggle {
   appearance: none;
   background: transparent;
@@ -237,9 +239,8 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 44px;
   height: 44px;
-  padding: 0;
+  padding: 12px 14px;
   cursor: pointer;
   transition: color 120ms linear, border-color 120ms linear, background-color 120ms linear,
     opacity 120ms linear;
