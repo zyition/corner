@@ -92,8 +92,8 @@ window.CORNER_I18N = {
     "error.sub": "Try again in a moment. Nothing you did caused this.",
 
     "footer.links.title": "somewhere",
-    "footer.links.history": "everything",
-    "footer.links.search": "search",
+    "footer.links.history": "murmurs",
+    "footer.links.search": "seek",
     "footer.links.feedback": "write to me",
     "footer.links.privacy": "privacy",
     "footer.display.title": "display",
