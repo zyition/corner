@@ -188,14 +188,21 @@ button, .note-id, .note-foot, .head-toggles, .foot-links, .pager, .toast,
 }
 
 .wordmark {
+  /* Brand mark + lowercase wordmark (DESIGN-UI-V2): inline-flex keeps the 16px
+     mark and the 15px text vertically centered; gap 8px follows the 8px grid. */
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-family: var(--mono);
-  font-size: 13px;
-  line-height: 16px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
+  font-size: 15px;
+  line-height: 20px;
+  letter-spacing: 0.14em;
   color: var(--ink);
   text-decoration: none;
 }
+
+.wordmark .mark { flex: none; }
+.wordmark .mark-text { margin: 0; }
 
 .head-right { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; justify-content: flex-end; }
 
