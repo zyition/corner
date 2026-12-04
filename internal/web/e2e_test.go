@@ -43,7 +43,11 @@ func realServer(t *testing.T) (*Server, *store.Store) {
 		Log:   slog.New(slog.NewTextHandler(io.Discard, nil)),
 		Store: st,
 		IDs:   codec,
-		Now:   func() time.Time { return fixedNow },
+		// Real clock: seeds are created at unixepoch('n') during store.Open,
+		// so a post stamped with fixedNow (Nov 2023) would rank below all 26
+		// seeds and drop off /history page 1. These tests assert no time
+		// labels, so wall-clock time is safe here.
+		Now:   time.Now,
 	})
 	return s, st
 }

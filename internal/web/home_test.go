@@ -287,8 +287,8 @@ func TestNewPostInvalidatesCachedPage(t *testing.T) {
 
 // Same contract for history, in its most exposed form: a full page. The stale
 // ETag formula was (version, page, page length) and a full page has constant
-// length, so a new post left the validator untouched — 30 cached bytes that
-// could never see post 31.
+// length, so a new post left the validator untouched — 12 cached bytes that
+// could never see post 13.
 func TestNewPostInvalidatesCachedHistory(t *testing.T) {
 	// perPage+1 posts: page 1 is full and overflows to page 2.
 	st := &mutableStore{fakeStore: *seededStore(perPage + 1)}

@@ -1471,8 +1471,8 @@ GET /search?q=<term>
 - `lower(body) LIKE lower(?1)`: SQLite's `LIKE` is ASCII-case-insensitive by
   default, but `lower()` makes it explicit and also covers the `nick` column
   consistently. CJK is unaffected by `lower()` — exactly what we want.
-- `ORDER BY created_at DESC, id DESC LIMIT 31 OFFSET ?` and render 30 +
-  "next" link if 31 rows came back. LIMIT+1 avoids a `COUNT(*)` on every
+- `ORDER BY created_at DESC, id DESC LIMIT 13 OFFSET ?` and render 12 +
+  "next" link if 13 rows came back. LIMIT+1 avoids a `COUNT(*)` on every
   search page (a scan with a leading `%` cannot use an index, so keep it to one
   scan, not two).
 - Total `deleted=0` only.

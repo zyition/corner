@@ -13,7 +13,7 @@ import (
 )
 
 // perPage is the history page size (SPEC §Pages).
-const perPage = 30
+const perPage = 12
 
 // labelNow is the instant every coarse label is measured against: the current
 // bucket start, never time.Now(). Same rule as the home window, so a page

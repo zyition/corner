@@ -87,7 +87,7 @@ counts with no `likes` rows.
 - Below: **12 notes** (a wall of sticky notes), server-rendered.
 - Footer: tiny links — `history`, `search`, `feedback`, language toggle (client-side only), theme toggle.
 
-### `/history` — full list, paginated 30 per page.
+### `/history` — full list, paginated 12 per page.
 
 ### `/search?q=` — LIKE search over `body` and `nick`.
 
